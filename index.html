@@ -83,7 +83,7 @@
   .switch{width:46px;height:27px;border-radius:999px;background:#d9d3c6;position:relative;cursor:pointer;transition:.2s;flex:none;}.switch.on{background:var(--green);}.switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}.switch.on::after{left:22px;}
   .mode{border:1.5px solid var(--line);border-radius:15px;padding:14px;margin-bottom:9px;cursor:pointer;transition:.15s;}.mode.sel{border-color:var(--green);background:var(--green-soft);box-shadow:0 6px 16px rgba(20,58,38,.12);}.mode h4{font-size:15px;font-weight:800;}.mode p{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.4;}
   .feature{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;}.feature:last-child{border-bottom:none;}.feature .fi{width:40px;height:40px;border-radius:12px;background:var(--green-soft);display:grid;place-items:center;font-size:19px;flex:none;}.feature h4{font-size:15px;font-weight:700;}.feature p{font-size:12.5px;color:var(--sub);margin-top:2px;}
-  .nav{position:absolute;bottom:0;left:0;right:0;height:80px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:50;padding-bottom:9px;}
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:80px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:50;padding-bottom:9px;}
   .nav button{position:relative;flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:var(--font);cursor:pointer;color:#b3ad9c;font-size:10px;font-weight:700;transition:.15s;}.nav button .ic{font-size:20px;}.nav button.on{color:var(--green);}
   .nav button.on::before{content:"";position:absolute;top:0;width:24px;height:3px;border-radius:0 0 3px 3px;background:var(--gold);}
   .toast{position:absolute;bottom:98px;left:50%;transform:translateX(-50%) translateY(20px);background:#181B17;color:#fff;padding:12px 18px;border-radius:13px;font-size:13.5px;font-weight:700;opacity:0;transition:.3s;z-index:80;max-width:340px;text-align:center;border:1px solid rgba(199,162,74,.3);}.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -104,14 +104,14 @@
     <button class="btn amber" id="install" style="margin-bottom:12px" onclick="doInstall()">📲 홈 화면에 앱 설치</button>
     <button class="btn ghost" id="notifbtn" style="margin-bottom:10px" onclick="enableNotif()">🔔 알림 켜기 (백그라운드)</button>
     <div id="home-alertbanner"></div>
-    <div class="stats">
-      <div class="stat" onclick="showCat('전체')"><b id="s-total">0</b><span>전체 두수</span></div>
-      <div class="stat" onclick="showCat('번식우')"><b id="s-breed">0</b><span>번식우</span></div>
-      <div class="stat" onclick="showCat('비육우')"><b id="s-feed">0</b><span>비육우</span></div>
+    <div class="card" id="home-quickreg" style="margin-bottom:12px;background:var(--green-soft)">
+      <b style="font-size:15px">🐂 내 소 등록하기</b>
+      <p class="muted" style="margin:4px 0 10px">숫자를 칠 필요 없습니다. 사진만 찍으세요.</p>
+      <button class="btn primary" style="margin-bottom:8px;font-size:16px;padding:16px" onclick="go('reg');setTimeout(listPhotoRegister,200)">📋 개체 목록 사진 → 한꺼번에</button>
+      <button class="btn ghost" style="font-size:15px;padding:14px" onclick="go('reg');setTimeout(tagPhotoRegister,200)">📷 귀표 사진 → 한 마리</button>
     </div>
-    <div class="stats" style="margin-top:10px">
-      <div class="stat" onclick="showCat('암송아지')"><b id="s-calff">0</b><span>암송아지</span></div>
-      <div class="stat" onclick="showCat('숫송아지')"><b id="s-calfm">0</b><span>숫송아지</span></div>
+    <b style="font-size:14px;display:block;margin:4px 0 8px">우군별 사육개체</b>
+    <div class="stats" id="home-stats"></div>
     </div>
     <div class="card"><div class="row between" style="margin-bottom:4px"><b style="font-size:15px">오늘·이번주 할 일</b><span class="pill g">주차 자동</span></div><div id="home-todo"></div></div>
     <div class="grid2"><button class="btn ghost" onclick="go('market')">📊 시세</button><button class="btn ghost" onclick="go('pnl')">📈 손익</button></div>
@@ -133,10 +133,19 @@
 
     <!-- 마이데이터 일괄등록 -->
     <div class="card">
-      <b style="font-size:14px">📋 마이데이터 일괄등록</b>
-      <p class="muted" style="margin:6px 0 10px">이표번호 또는 관리번호로 검색하면 같은 농장주의 전체 개체를 불러옵니다</p>
+      <b style="font-size:14px">📋 여러 마리 한 번에 등록</b>
+      <p class="muted" style="margin:6px 0 10px">이력제 농장경영자 포털에서 내려받은 사육현황 엑셀(또는 식별번호가 적힌 아무 엑셀·CSV)을 올리면 12자리 번호를 모두 찾아 등록합니다. 이력제 연동이 켜져 있으면 한 마리씩 출생일·성별을 자동 조회합니다.</p>
+      <input type="file" id="tag-img" accept="image/*" capture="environment" style="display:none" onchange="tagPhotoPicked(this)">
+      <input type="file" id="list-img" accept="image/*" capture="environment" style="display:none" onchange="listPhotoPicked(this)">
+      <button class="btn primary" style="margin-bottom:8px;font-size:16px;padding:16px" onclick="listPhotoRegister()">📋 개체 목록 사진으로 한꺼번에 등록</button>
+      <p class="muted" style="margin:0 0 12px;font-size:12.5px">축협에서 받은 사육개체 출력물이나 하나로목장 개체 목록 화면을 찍으면 번호를 전부 읽어 한 번에 등록합니다.</p>
+      <button class="btn primary" style="margin-bottom:8px;font-size:16px;padding:16px" onclick="tagPhotoRegister()">📷 귀표 사진 찍어서 한 마리 등록</button>
+      <p class="muted" style="margin:0 0 12px;font-size:12.5px">귀표를 찍으면 번호를 읽어 이력제에서 출생일·성별을 가져옵니다. 번호를 칠 필요가 없습니다.</p>
+      <input type="file" id="herd-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importHerdFile(this)">
+      <button class="btn primary sm" style="margin-bottom:10px" onclick="document.getElementById('herd-file').click()">📂 엑셀·CSV 가져오기</button>
+      <p class="muted" style="margin:0 0 6px;font-size:12.5px">또는 식별번호 12자리 한 마리 조회</p>
       <div class="row" style="gap:8px">
-        <input class="input" id="bulk-q" placeholder="농장식별번호 6자리·관리번호 4자리·식별번호 12자리" style="flex:1" onkeydown="if(event.key==='Enter')searchFarm()">
+        <input class="input" id="bulk-q" placeholder="개체식별번호 12자리" style="flex:1" onkeydown="if(event.key==='Enter')searchFarm()">
         <button class="btn primary sm" style="width:auto;white-space:nowrap" onclick="searchFarm()">🔍 검색</button>
       </div>
       <div id="bulk-results" style="margin-top:12px"></div>
@@ -150,8 +159,16 @@
       <button class="btn ghost sm" style="margin-bottom:10px" onclick="importEkape()">🔗 축산물이력제 자동조회 (출생·성별·번식정보)</button>
       <div class="field"><span class="label">이름(선택)</span><input class="input" id="r-name" placeholder="예: 누렁이"></div>
       <div class="grid2">
+        <div class="field"><span class="label">출처</span><select class="input" id="r-origin" onchange="document.getElementById('r-buywrap').style.display=this.value==='buy'?'grid':'none'"><option value="own">자가생산</option><option value="buy">입식(구입)</option></select></div>
+        <div class="field"><span class="label">입식일</span><input class="input" type="date" id="r-buydate"></div>
+      </div>
+      <div class="grid2" id="r-buywrap" style="display:none">
+        <div class="field"><span class="label">입식비 (만원)</span><input class="input" type="number" id="r-buyprice" placeholder="예: 420"></div>
+        <div class="field"><span class="label">구입처</span><input class="input" id="r-buyfrom" placeholder="예: 고흥 우시장"></div>
+      </div>
+      <div class="grid2">
         <div class="field"><span class="label">성별</span><select class="input" id="r-sex" onchange="autoClassify()"><option value="F">암</option><option value="M">수</option><option value="C">거세</option></select></div>
-        <div class="field"><span class="label">구분 (자동)</span><select class="input" id="r-cat" onchange="syncReg()"><option value="breed">번식우</option><option value="feed">비육우</option><option value="calfF">암송아지</option><option value="calfM">숫송아지</option></select></div>
+        <div class="field"><span class="label">구분 (자동)</span><select class="input" id="r-cat" onchange="syncReg()"><option value="calfF">암송아지</option><option value="calfM">숫송아지</option><option value="growF">암육성우</option><option value="growM">수육성우</option><option value="breed">번식우</option><option value="feedC">비육우(거세)</option><option value="feedB">비육우(비거세)</option><option value="fatH">암소비육(미경산)</option><option value="fatC">암소비육(경산)</option></select></div>
       </div>
       <div id="r-autonote" class="note" style="margin-bottom:10px">출생일·산차·수정/분만 기록을 입력하면 암수·구분이 자동 판정됩니다</div>
       <div class="grid2">
@@ -176,6 +193,16 @@
   <section class="screen" id="detail">
     <button class="back" onclick="go('list')">‹ 목록</button>
     <div class="card" id="detail-head"></div>
+    <div class="card" id="detail-cost"></div>
+    <div class="card" id="transfer-box" style="display:none">
+      <b style="font-size:15px">🤝 양도·매매 처리</b>
+      <div class="grid2" style="margin-top:8px">
+        <div class="field"><span class="label">판매가 (만원)</span><input class="input" type="number" id="tr-price" placeholder="예: 380"></div>
+        <div class="field"><span class="label">판매일</span><input class="input" type="date" id="tr-date"></div>
+      </div>
+      <div class="field"><span class="label">판매처</span><input class="input" id="tr-place" placeholder="예: 고흥 우시장 / 직거래"></div>
+      <div class="grid2"><button class="btn primary sm" onclick="confirmTransfer(currentCattle)">양도 확정</button><button class="btn ghost sm" onclick="document.getElementById('transfer-box').style.display='none'">취소</button></div>
+    </div>
     <div class="card"><div class="row between"><b style="font-size:15px">개체 사진</b><button class="btn ghost sm" style="width:auto" onclick="document.getElementById('photo-input').click()">📷 ＋ 사진</button></div><div id="detail-photos" class="photos" style="margin-top:10px"></div></div>
     <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(event)">
     <div class="card"><div class="row between"><b style="font-size:15px">번식 일정 (출산·발정 예정)</b><button class="btn ghost sm" style="width:auto" onclick="go('heat')">💗 발정관찰</button></div><div id="detail-breed" style="margin-top:8px"></div></div>
@@ -186,7 +213,7 @@
       <p class="muted" style="margin:4px 0 10px">처리 시 사육 목록에서 제외되며, 출하소는 도축 등급·판매가를 나중에 확인할 수 있습니다</p>
       <div class="grid2">
         <button class="btn amber sm" onclick="openShip(currentCattle)">🚚 출하(도축장)</button>
-        <button class="btn ghost sm" onclick="transferOut(currentCattle)">🤝 양도(매매)</button>
+        <button class="btn ghost sm" onclick="openTransfer(currentCattle)">🤝 양도(매매)</button>
       </div>
     </div>
   </section>
@@ -251,6 +278,12 @@
       <div class="field"><span class="label">날짜</span><input class="input" type="date" id="a-date"></div>
       <div class="field"><span class="label">분류</span><select class="input" id="a-cat"><option value="med">💊 약처방</option><option value="vac">💉 예방주사</option><option value="blood">🩸 채혈</option><option value="ai">🧬 수정/수정확인</option><option value="obs">👁 관찰</option><option value="etc">📝 기타</option></select></div>
       <div class="field"><span class="label">내용</span><textarea id="a-text" placeholder="예: 엔로플록사신 5ml 근육 / 임신감정 양성"></textarea></div>
+      <div class="grid2">
+        <div class="field"><span class="label">재고 약품 사용 (선택)</span><select class="input" id="a-med" onchange="onDiaryMed()"><option value="">사용 안 함</option></select></div>
+        <div class="field"><span class="label">비용 (원)</span><input class="input" type="number" id="a-cost" placeholder="진료비·외부처방 등" oninput="diaryCostPreview()"></div>
+      </div>
+      <div class="field" id="a-costmode-wrap" style="display:none"><span class="label">비용 적용 방식</span><select class="input" id="a-costmode" onchange="diaryCostPreview()"><option value="total">총액 — 대상 두수로 나눠 개체별 반영</option><option value="each">두당 — 개체마다 이 금액</option></select></div>
+      <p class="note" id="a-cost-note">비용은 저장 즉시 해당 개체 원가와 손익 탭 실적에 반영됩니다. 재고 약품을 고르면 수량이 대상 두수만큼 줄고, 약값은 재고 구입비에 이미 잡혀 있어 여기 비용은 0으로 둡니다. 왕진비·외부 처방·수정료 등 별도 지출만 적으세요.</p>
       <button class="btn primary" onclick="saveEntry()">저장</button>
     </div>
   </section>
@@ -278,22 +311,27 @@
   <section class="screen" id="meds">
     <h2 class="title">약품 재고</h2>
     <p class="muted" style="margin-bottom:12px">유통기한·수량 · 사진 등록</p>
-    <button class="btn amber" onclick="photoReg()">📷 사진으로 약 등록(약명·유통기한·수량)</button>
+    <input type="file" id="med-img" accept="image/*" capture="environment" style="display:none" onchange="medPhotoPicked(this)">
+    <button class="btn amber" onclick="photoReg()">📷 약 사진 찍어서 등록 (약명·유통기한 자동 인식)</button>
+    <button class="btn ghost sm" style="margin-top:8px" onclick="manualMed()">✏️ 직접 입력</button>
     <div id="ocrbox" class="card" style="display:none;margin-top:12px">
-      <b style="font-size:14px;color:var(--green)">📷 인식 결과(수정 가능)</b>
-      <div class="field" style="margin-top:8px"><span class="label">약명</span><input class="input" id="m-name" value="옥시테트라사이클린 주사액"></div>
-      <div class="grid2"><div class="field"><span class="label">유통기한</span><input class="input" id="m-exp" type="date" value="2026-09-30"></div><div class="field"><span class="label">수량</span><input class="input" id="m-qty" type="number" value="3"></div></div>
+      <b style="font-size:14px;color:var(--green)" id="ocr-title">인식 결과(수정 가능)</b>
+      <div class="field" style="margin-top:8px"><span class="label">약명</span><input class="input" id="m-name" value=""></div>
+      <div class="grid2"><div class="field"><span class="label">구분</span><select class="input" id="m-type"><option>항생제</option><option>구충제</option><option>백신</option><option>소염진통제</option><option>전해질·수액</option><option>호르몬제</option><option>영양제</option><option>기타</option></select></div><div class="field"><span class="label">처방대상</span><select class="input" id="m-rx"><option value="1">예</option><option value="0">아니오</option><option value="">모름</option></select></div></div>
+      <div class="grid2"><div class="field"><span class="label">구입가 총액 (원)</span><input class="input" id="m-price" type="number" placeholder="예: 45000"></div><div class="field"><span class="label">구입일</span><input class="input" id="m-date" type="date"></div></div>
+      <div class="grid2"><div class="field"><span class="label">유통기한</span><input class="input" id="m-exp" type="date" value=""></div><div class="field"><span class="label">수량</span><input class="input" id="m-qty" type="number" value="1"></div></div>
       <button class="btn primary" onclick="saveMed()">재고에 저장</button>
     </div>
     <div class="card" style="margin-top:14px"><div class="row between"><b style="font-size:15px">보유 약품</b><span class="pill d" id="exp-count">-</span></div><div id="med-list" style="margin-top:8px"></div></div>
-    <button class="btn ghost" onclick="drugInfo()">🔎 약 정보 검색(효능·부작용·휴약기간)</button>
+    <p class="muted" style="margin-top:12px;font-size:12.5px">보유 약품 옆 🔎 를 누르면 그 약의 용법·용량·휴약기간을 웹에서 찾아 보여줍니다.</p>
     <div class="card" id="infobox" style="display:none;margin-top:12px"></div>
   </section>
 
   <!-- 손익 -->
   <section class="screen" id="pnl">
     <h2 class="title">손익 대시보드</h2>
-    <div class="card" style="text-align:center;margin-top:12px"><span class="label">올해 예상 순손익</span><div class="bignum pos" id="net">+0만원</div><span class="muted" id="perhead"></span></div>
+    <div class="card" id="actual-pnl"></div>
+    <div class="card" style="text-align:center;margin-top:12px"><span class="label">올해 예상 순손익 (두수·단가 모델)</span><div class="bignum pos" id="net">+0만원</div><span class="muted" id="perhead"></span></div>
 
     <!-- 번식우 섹션 -->
     <div class="card">
@@ -317,7 +355,7 @@
         <div class="field"><span class="label">조사료 kg/두·일</span><input class="input" type="number" id="i-frough" value="2" oninput="calc()"></div>
         <div class="field"><span class="label">연 출하두수</span><input class="input" type="number" id="i-ship" value="6" oninput="calc()"></div>
         <div class="field"><span class="label">도체중(kg)</span><input class="input" type="number" id="i-cw" value="486" oninput="calc()"></div>
-        <div class="field"><span class="label">경락가(원/kg)</span><input class="input" type="number" id="i-price" value="21716" oninput="calc()"></div>
+        <div class="field"><span class="label">경락가(원/kg)</span><input class="input" type="number" id="i-price" value="20000" oninput="calc()"><span class="muted" id="pnl-price-note" style="font-size:11.5px"></span></div>
       </div>
     </div>
 
@@ -351,7 +389,7 @@
         <div class="resultrow"><span>거래두수</span><b id="mk-cnt"></b></div>
         <button class="btn blue sm" style="margin-top:10px" onclick="showToast('실시간 시세 갱신')">🔄 다시 조회</button>
       </div>
-      <p class="note" style="margin-top:10px">전국 가축시장 데이터는 농협 축산정보센터·축협 스마트가축시장과 연동. 목록에 없으면 검색으로 찾습니다.</p>
+      <p class="note" style="margin-top:10px">⚠️ 현재 표시되는 시세·거래두수는 내장 모형(실데이터 아님)입니다. 실데이터 연동은 프록시 kamis 경로 준비 중이며, 연동 전 수치는 의사결정에 쓰지 마세요.</p>
     </div>
     <button class="btn primary" onclick="go('mkalert')">🔔 우시장·도축장 개장일 카카오 알림 설정</button>
   </section>
@@ -391,12 +429,14 @@
   <section class="screen" id="ai">
     <h2 class="title">AI 어시스턴트</h2>
     <button class="btn primary" style="margin-bottom:10px" onclick="go('brain')">🧠 minanfarm AI 두뇌 — 자율 분석·전망·방향 제시</button>
-    <div class="card" style="cursor:pointer;margin-top:0" onclick="ans('흰색 설사',false)"><b>📷 분변 사진 설사 진단</b><p class="muted" style="margin-top:4px">탭(데모)</p></div>
+    <input type="file" id="ai-img" accept="image/*" capture="environment" style="display:none" onchange="aiImagePicked(this)">
+    <div class="card" style="cursor:pointer;margin-top:0" onclick="aiImageAsk('이 소 분변 사진을 보고 설사 여부, 색·점도·이물(혈액·점액), 의심 원인(영양성·세균성·바이러스성·기생충성)과 농가에서 당장 할 조치를 알려줘. 최신 자료를 검색해서 근거를 붙여줘.')"><b>📷 분변 사진 설사 진단</b><p class="muted" style="margin-top:4px" id="ai-img-hint">탭하면 카메라·갤러리가 열립니다. 프록시가 연결돼 있으면 키 입력 없이 분석됩니다.</p></div>
     <div class="card"><div class="row between"><b>모드</b><span class="pill g" id="ai-mode-pill">무료만</span></div>
       <div id="ai-answer" style="margin-top:10px"><p class="muted">질문을 글로 쓰거나 🎤 음성으로 물어보세요.</p></div></div>
     <div class="card">
       <textarea id="ai-text" placeholder="예: 송아지 흰색 설사, 무슨 약 줘야 해?"></textarea>
       <div class="grid2" style="margin-top:8px"><button class="btn primary sm" onclick="askText()">💬 글로 묻기</button><button class="btn amber sm" onclick="startVoice()">🎤 음성</button></div>
+      <button class="btn ghost sm" style="margin-top:8px" onclick="aiImageAsk('')">📷 사진 올려서 묻기 (위 글상자 내용이 질문이 됩니다)</button>
     </div>
     <button class="btn ghost" onclick="go('aiset')">⚙️ AI 설정</button>
   </section>
@@ -410,7 +450,8 @@
     <div class="mode" id="mode-pro" onclick="setMode('pro')"><h4>⭐ 고급</h4><p>Gemini Pro·Claude 우선. 정확도 최상(유료).</p></div>
     <div class="card">
       <b style="font-size:14px">🔑 API 키 (선택 — 없어도 무료로 동작)</b>
-      <div class="field" style="margin-top:8px"><span class="label">Gemini API 키</span><input class="input" id="k-gemini" type="password" placeholder="AIza... (선택)"></div>
+      <p class="note" style="margin-top:8px">프록시(워커)에 GEMINI_API_KEY 를 넣어두면 아래 키는 비워도 됩니다. 앱에 직접 넣는 건 프록시 없이 쓸 때만.</p>
+      <div class="field" style="margin-top:8px"><span class="label">Gemini API 키 (선택)</span><input class="input" id="k-gemini" type="password" placeholder="AIza... (선택)"></div>
       <div class="field"><span class="label">Claude API 키</span><input class="input" id="k-claude" type="password" placeholder="sk-ant-... (선택)"></div>
       <button class="btn ghost sm" onclick="saveKeys()">키 저장</button>
       <p class="note" style="margin-top:8px">입력은 필수가 아닙니다. 키가 없으면 기기내 규칙엔진으로 동작하고, 넣으면 더 정확한 답변에 사용합니다.</p>
@@ -429,21 +470,21 @@
     <div class="card">
       <div class="row between"><b style="font-size:14px">🐂 축산물이력제·등급판정</b><span class="pill" id="st-ekape">미연동</span></div>
       <p class="muted" style="margin:6px 0 8px">개체 자동조회 · 도축 등급결과 수신 (공공데이터포털)</p>
-      <div class="field"><span class="label">data.go.kr 서비스키</span><input class="input" id="k-ekape" type="password" placeholder="serviceKey (선택)"></div>
-      <div class="field"><span class="label">프록시 주소 (CORS 우회)</span><input class="input" id="k-ekapeproxy" type="text" placeholder="예: https://minanfarm-proxy.workers.dev"></div>
-      <p class="note">공공데이터포털 → '쇠고기이력정보' 활용신청 후 발급. 브라우저 직접호출은 차단되므로, 함수형 서버(프록시) 주소를 함께 입력하면 실데이터가 조회됩니다.</p>
+      <div class="field"><span class="label">data.go.kr 서비스키 (프록시에 넣었으면 비워두세요)</span><input class="input" id="k-ekape" type="password" placeholder="프록시 Secrets 에 있으면 불필요"></div>
+      <div class="field"><span class="label">프록시 주소 (CORS 우회)</span><input class="input" id="k-ekapeproxy" type="text" placeholder="예: https://minanfarm-proxy.계정명.workers.dev"></div>
+      <p class="note">키는 프록시(Cloudflare Worker) Secrets 에 한 번만 넣습니다. 앱에는 프록시 주소만 있으면 되고, 앱 코드에 기본 주소를 박아두면 이 칸도 비워도 됩니다.</p>
     </div>
 
     <div class="card">
-      <div class="row between"><b style="font-size:14px">🔐 본인 농장 인증</b><span class="pill" id="st-farmauth">미인증</span></div>
-      <p class="muted" style="margin:6px 0 8px">본인인증 후, 다른 농가가 아닌 <b>내 농장 개체만</b> 조회됩니다</p>
+      <div class="row between"><b style="font-size:14px">🏡 내 농장 정보</b><span class="pill" id="st-farmauth">미인증</span></div>
+      <p class="muted" style="margin:6px 0 8px">공개 이력제 API에는 <b>농장 단위 개체목록 조회가 없습니다.</b> 개체는 식별번호로 한 마리씩 조회되며, 여러 마리는 개체 탭의 엑셀 가져오기로 등록합니다.</p>
       <div class="field"><span class="label">농장경영등록번호</span><input class="input" id="auth-regno" placeholder="예: 080-1234-5678" oninput="onAuthRegnoInput()"></div>
       <p class="note" id="auth-status" style="margin-bottom:8px"></p>
       <button class="btn primary sm" style="margin-bottom:8px" onclick="verifyFarmOwner()" id="auth-btn">📱 농장경영주 본인인증</button>
       <button class="btn ghost sm" style="margin-bottom:8px;display:none;color:var(--danger)" id="auth-reset" onclick="unverifyFarm()">인증 해제 · 등록번호 변경</button>
-      <div class="row between" style="margin-top:6px"><span style="font-size:13.5px;font-weight:600">앱 실행 시 개체 자동 동기화</span><div class="switch on" id="sw-herdsync" onclick="toggleHerdSync()"></div></div>
-      <button class="btn ghost sm" style="margin-top:10px" onclick="syncMyHerd(true)">🔄 지금 내 농장 개체 동기화</button>
-      <p class="note" style="margin-top:8px">인증 토큰과 개인정보 조회는 서버리스 프록시 또는 네이티브 계층을 통해 안전하게 처리됩니다. 등록번호를 수정하면 다시 인증해야 합니다.</p>
+      <div class="row between" style="margin-top:6px"><span style="font-size:13.5px;font-weight:600">앱 실행 시 등록 개체 자동 갱신 (하루 1회)</span><div class="switch on" id="sw-herdsync" onclick="toggleHerdSync()"></div></div>
+      <button class="btn ghost sm" style="margin-top:10px" onclick="refreshRegisteredHerd(true)">🔄 등록된 개체 이력제 갱신</button>
+      <p class="note" style="margin-top:8px">이력제 본인인증은 축산물이력제 농장경영자 포털에서만 가능합니다. 이 앱은 대신 인증을 수행하지 않습니다. 등록번호를 수정하면 다시 인증해야 합니다.</p>
     </div>
 
     <div class="card">
@@ -474,6 +515,7 @@
 
     <button class="btn primary" onclick="saveConnect()">연동 정보 저장</button>
     <div id="connect-proxy" style="margin-top:12px"></div>
+    <div id="api-state" style="margin-top:12px"></div>
     <p class="note" style="margin-top:10px">⚠️ 공공데이터·KAMIS·카카오 API는 브라우저에서 직접 호출 시 CORS·보안 제약이 있습니다. 실제 운영에서는 서버리스 프록시 또는 네이티브(Capacitor) HTTP로 호출하며, 본 앱은 키 입력 시 해당 호출 코드를 사용하도록 구성되어 있습니다.</p>
   </section>
 
@@ -574,7 +616,8 @@
     <p class="muted" style="margin-bottom:12px">암소 약점 보완 씨수소(KPN) 추천</p>
     <div class="card"><div class="label">암소 선택</div><select class="input" id="ep-cow" style="margin-top:6px" onchange="renderEPD()"></select></div>
     <div class="card"><b style="font-size:15px">암소 EPD (4대 형질)</b><div id="ep-cowbars" style="margin-top:10px"></div>
-      <p class="note" style="margin-top:8px">EPD=기대자손능력차. 유전평가는 매년 2·8월 갱신됩니다.</p></div>
+      <p class="note" style="margin-top:8px">EPD=기대자손능력차. 유전평가는 매년 2·8월 갱신됩니다.</p>
+      <p class="note" style="margin-top:6px;background:#F6E8E3;color:#7A2A20">⚠️ 현재 표시되는 암소 EPD·씨수소 수치는 <b>예시값</b>입니다(실제 유전평가 결과 아님). 농협 한우개량사업소 유전평가 결과를 입력하거나 연동하기 전에는 교배 결정에 쓰지 마세요.</p></div>
     <div class="card"><b style="font-size:15px">추천 씨수소 (약점 보완)</b><div id="ep-sires" style="margin-top:8px"></div></div>
     <div class="card"><b style="font-size:15px">계획교배 결과 예측 (자손 EBV)</b><div id="ep-result" style="margin-top:8px"><p class="muted">씨수소를 선택하면 자손 능력을 예측합니다</p></div></div>
   </section>
@@ -619,30 +662,18 @@
   <!-- 더보기 -->
   <section class="screen" id="more">
     <h2 class="title">더보기</h2>
-    <div class="card" style="margin-top:12px">
-      <div class="feature" onclick="go('alerts')"><div class="fi">🔔</div><div><h4>알림 센터</h4><p>도축결과·일정 알림 확인</p></div></div>
-      <div class="feature" onclick="go('archive')"><div class="fi">🚚</div><div><h4>출하·양도 이력</h4><p>도축 등급·판매가 확인</p></div></div>
-      <div class="feature" onclick="go('repro')"><div class="fi">📊</div><div><h4>번식성적 분석</h4><p>분만간격·공태일·저수태우</p></div></div>
-      <div class="feature" onclick="go('epd')"><div class="fi">🧬</div><div><h4>유전능력·계획교배</h4><p>EPD·씨수소 추천</p></div></div>
-      <div class="feature" onclick="go('exp')"><div class="fi">📤</div><div><h4>데이터 내보내기·공유</h4><p>CSV·수의사 공유</p></div></div>
-      <div class="feature" onclick="go('help')"><div class="fi">❓</div><div><h4>사용법</h4><p>기능별 안내</p></div></div>
-      <div class="feature" onclick="go('status')"><div class="fi">✅</div><div><h4>실행 현황</h4><p>개체별 주차·번식 일정 파악</p></div></div>
-      <div class="feature" onclick="go('proto')"><div class="fi">🗓</div><div><h4>주차별 관리</h4><p>예방주사·채혈·수정확인</p></div></div>
-      <div class="feature" onclick="go('meds')"><div class="fi">💊</div><div><h4>약품 재고</h4><p>사진·유통기한·휴약기간</p></div></div>
-      <div class="feature" onclick="go('market')"><div class="fi">📊</div><div><h4>시세·우시장</h4><p>경락가·가축시장 검색</p></div></div>
-      <div class="feature" onclick="go('settings')"><div class="fi">⚙️</div><div><h4>목장 설정</h4><p>이름·식별번호</p></div></div>
+    <div class="card" style="margin-top:12px" id="more-list"></div>
+    <div class="card">
+      <b style="font-size:15px">하단 탭 바꾸기</b>
+      <p class="muted" style="margin:4px 0 8px">하단에 자주 쓰는 5개를 둡니다. 위 목록의 "⬆ 하단으로" 를 누르고 바꿀 자리를 고르면 됩니다.</p>
+      <div id="nav-edit"></div>
+      <button class="btn ghost sm" style="margin-top:8px" onclick="resetNav()">기본 탭으로 되돌리기</button>
     </div>
+    <div class="card" id="nav-pick" style="display:none"></div>
   </section>
 
   <div class="toast" id="toast"></div>
-  <nav class="nav">
-    <button class="on" id="n-home" onclick="go('home')"><span class="ic">🏠</span>홈</button>
-    <button id="n-list" onclick="go('list')"><span class="ic">🐄</span>개체</button>
-    <button id="n-diary" onclick="go('diary')"><span class="ic">📔</span>일지</button>
-    <button id="n-pnl" onclick="go('pnl')"><span class="ic">📈</span>손익</button>
-    <button id="n-ai" onclick="go('ai')"><span class="ic">🤖</span>AI</button>
-    <button id="n-more" onclick="go('more')"><span class="ic">⋯</span>더보기</button>
-  </nav>
+  <nav class="nav" id="nav"></nav>
 </div>
 
 <script>
@@ -670,9 +701,33 @@ store.set('protoPreg',protoPreg);store.set('protoCalf',protoCalf);
 const actKo={vaccine:'예방주사',blood:'채혈',ai_check:'수정확인',observe:'관찰',etc:'기타'};
 const catName={med:'약처방',vac:'예방주사',blood:'채혈',ai:'수정/확인',obs:'관찰',etc:'기타'};
 const catCls={med:'c-med',vac:'c-vac',blood:'c-blood',ai:'c-ai',obs:'c-obs',etc:'c-etc'};
-const CATS=['전체','번식우','비육우','암송아지','숫송아지'];
-const catKey={breed:'번식우',feed:'비육우',calfF:'암송아지',calfM:'숫송아지'};
-const tagCls={breed:'t-breed',feed:'t-feed',calfM:'t-calfM',calfF:'t-calfF'};
+/* ── 우군 10분류 (농협·이력제 기준) — 2026-09 패치 ──
+   송아지(암/수) → 육성우(암/수) → 번식우 / 비육우(거세·비거세) / 암소비육(미경산·경산)
+   개월 경계: 송아지 <7개월, 육성우 7~<14개월(암)·7~<12개월(수). 사용자가 구분을 직접 바꾸면 그 값이 우선. */
+const CATS=['전체','암송아지','숫송아지','암육성우','수육성우','번식우','비육우(거세)','비육우(비거세)','암소비육(미경산)','암소비육(경산)'];
+const catKey={calfF:'암송아지',calfM:'숫송아지',growF:'암육성우',growM:'수육성우',breed:'번식우',feedC:'비육우(거세)',feedB:'비육우(비거세)',fatH:'암소비육(미경산)',fatC:'암소비육(경산)',feed:'비육우'};
+const tagCls={calfF:'t-calfF',calfM:'t-calfM',growF:'t-calfF',growM:'t-calfM',breed:'t-breed',feedC:'t-feed',feedB:'t-feed',fatH:'t-feed',fatC:'t-feed',feed:'t-feed'};
+/* 비육 계열 판정 (예전 'feed' 값도 포함) */
+function isFeed(a){return !!a&&/^(feed|feedC|feedB|fatH|fatC)$/.test(a.cat||'');}
+function isCalf(a){return !!a&&/^(calfF|calfM)$/.test(a.cat||'');}
+function isGrow(a){return !!a&&/^(growF|growM)$/.test(a.cat||'');}
+/* 성별·개월·번식기록으로 자동 분류. fatten=true 면 암소 비육 전환 */
+function classifyCat(sex,months,parity,hasBreedRecord,fatten){
+  const mo=months==null?null:months;
+  if(sex==='F'){
+    if(fatten)return (parity>0)?'fatC':'fatH';
+    if(hasBreedRecord)return 'breed';
+    if(mo==null)return 'breed';
+    if(mo<7)return 'calfF';
+    if(mo<14)return 'growF';
+    return 'breed';
+  }
+  if(mo!=null&&mo<7)return 'calfM';
+  if(mo!=null&&mo<12)return 'growM';
+  return sex==='C'?'feedC':'feedB';
+}
+/* 예전 데이터 이관: feed → 거세 여부로 분리 */
+function migrateCats(){let n=0;herd.forEach(a=>{if(a.cat==='feed'){a.cat=a.sex==='C'?'feedC':'feedB';n++;}});if(n)store.set('herd',herd);return n;}
 let curCat='전체',catFilter='전체';
 
 /* ===== 번식 일정(출산·발정) + 주차별 실행여부 ===== */
@@ -705,10 +760,62 @@ function dueOf(a,week){const r=refDate(a);if(!r)return new Date();return new Dat
 /* ===== 공통 ===== */
 function monthsSince(b){return Math.floor((Date.now()-new Date(b))/(30.4*864e5));}
 function weeksSince(b){return Math.floor((Date.now()-new Date(b))/(7*864e5));}
-function roleLabel(a){if(a.cat==='breed'){const par=a.parity!=null?a.parity+'산':'미경산';if(a.preg){return '번식우 · 임신 '+(gestMo(a)??0)+'개월 · '+par;}const od=openDays(a);return '번식우 · 비임신'+(od!=null?' · 공태 '+od+'일':'')+' · '+par;}if(a.cat==='feed')return '비육우 · '+ageMo(a)+'개월';if(a.cat==='calfM')return '숫송아지 · '+ageMo(a)+'개월';return '암송아지 · '+ageMo(a)+'개월';}
+function roleLabel(a){if(a.cat==='breed'){const par=a.parity!=null?a.parity+'산':'미경산';if(a.preg){return '번식우 · 임신 '+(gestMo(a)??0)+'개월 · '+par;}const od=openDays(a);return '번식우 · 비임신'+(od!=null?' · 공태 '+od+'일':'')+' · '+par;}if(isFeed(a))return catKey[a.cat]+' · '+ageMo(a)+'개월';if(isCalf(a)||isGrow(a))return catKey[a.cat]+' · '+ageMo(a)+'개월';return '암송아지 · '+ageMo(a)+'개월';}
 
 let prevScreen='home',currentCattle='8742',connectFrom='aiset';
-function go(id){prevScreen=document.querySelector('.screen.active')?.id||'home';document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));const map={home:'n-home',list:'n-list',reg:'n-list',detail:'n-list',diary:'n-diary',add:'n-diary',proto:'n-more',pnl:'n-pnl',market:'n-more',mkalert:'n-more',meds:'n-more',help:'n-more',settings:'n-more',status:'n-more',repro:'n-more',heat:'n-list',epd:'n-more',exp:'n-more',ship:'n-list',archive:'n-more',alerts:'n-more',ai:'n-ai',aiset:'n-ai',connect:'n-ai',brain:'n-ai',more:'n-more'};const nb=document.getElementById(map[id]);if(nb)nb.classList.add('on');document.querySelector('.screen.active').scrollTop=0;if(id==='list')renderCattle();if(id==='diary')renderDiary();if(id==='proto')renderProto();if(id==='home')renderHome();if(id==='meds')renderMeds();if(id==='market')renderMarkets();if(id==='settings')loadFarm();if(id==='status')renderStatus();if(id==='pnl')prefillPnl();if(id==='repro')renderRepro();if(id==='heat')openHeat();if(id==='epd')initEPD();if(id==='archive')renderArchive();if(id==='alerts')renderAlerts();if(id==='exp')renderBackupList();if(id==='brain')renderBrain();if(id==='mkalert'){document.getElementById('mkc-region').textContent=farm.region||'지역미설정';renderMarketAlerts();}if(id==='connect'){connectFrom=(prevScreen==='settings'?'settings':'aiset');loadConnect();}}
+/* ── 하단 탭 커스터마이즈 (2026-09 패치) ───────────────────────────
+   NAV_ITEMS 의 어떤 기능이든 하단 5칸에 둘 수 있고, 나머지는 더보기에 자동으로 놓인다. '더보기' 칸은 고정. */
+const NAV_ITEMS={
+  home:{ic:'🏠',label:'홈',desc:'오늘 할 일·우군 현황'},
+  list:{ic:'🐄',label:'개체',desc:'등록·조회·상세'},
+  diary:{ic:'📔',label:'일지',desc:'약처방·백신·수정 기록'},
+  pnl:{ic:'📈',label:'손익',desc:'실적·예상 순손익'},
+  ai:{ic:'🤖',label:'AI',desc:'질문·사진 분석·자료조사'},
+  brain:{ic:'🧠',label:'AI 두뇌',desc:'진단·전망·방향'},
+  alerts:{ic:'🔔',label:'알림',desc:'도축결과·일정 알림'},
+  archive:{ic:'🚚',label:'출하이력',desc:'도축 등급·판매가'},
+  repro:{ic:'📊',label:'번식성적',desc:'분만간격·공태일·저수태우'},
+  epd:{ic:'🧬',label:'계획교배',desc:'EPD·씨수소'},
+  status:{ic:'✅',label:'실행현황',desc:'개체별 주차·번식 일정'},
+  proto:{ic:'🗓',label:'주차관리',desc:'예방주사·채혈·수정확인'},
+  meds:{ic:'💊',label:'약품',desc:'재고·유통기한·사용법'},
+  market:{ic:'💹',label:'시세',desc:'경락가·우시장'},
+  exp:{ic:'📤',label:'내보내기',desc:'CSV·수의사 공유'},
+  connect:{ic:'🔗',label:'외부연동',desc:'이력제·프록시 상태'},
+  settings:{ic:'⚙️',label:'설정',desc:'목장 이름·지역'},
+  help:{ic:'❓',label:'사용법',desc:'기능별 안내'}
+};
+const NAV_DEFAULT=['home','list','diary','pnl','ai'];
+let navCfg=(store.get('navCfg')||NAV_DEFAULT).filter(k=>NAV_ITEMS[k]);if(navCfg.length!==5)navCfg=NAV_DEFAULT.slice();
+/* 하위 화면 → 상위 탭 */
+const NAV_PARENT={reg:'list',detail:'list',heat:'list',ship:'list',add:'diary',aiset:'ai',mkalert:'market'};
+function navOwner(id){const top=NAV_PARENT[id]||id;return navCfg.includes(top)?top:'more';}
+function renderNav(){const nav=document.getElementById('nav');if(!nav)return;
+  nav.innerHTML=navCfg.map(k=>'<button id="n-'+k+'" onclick="go(\''+k+'\')"><span class="ic">'+NAV_ITEMS[k].ic+'</span>'+NAV_ITEMS[k].label+'</button>').join('')
+    +'<button id="n-more" onclick="go(\'more\')"><span class="ic">⋯</span>더보기</button>';
+  const cur=document.querySelector('.screen.active');if(cur){const b=document.getElementById('n-'+navOwner(cur.id));if(b)b.classList.add('on');}}
+function renderMore(){
+  const rest=Object.keys(NAV_ITEMS).filter(k=>!navCfg.includes(k));
+  const ml=document.getElementById('more-list');if(ml)ml.innerHTML=rest.map(k=>'<div class="feature" style="align-items:center"><div class="fi" onclick="go(\''+k+'\')">'+NAV_ITEMS[k].ic+'</div><div style="flex:1" onclick="go(\''+k+'\')"><h4>'+NAV_ITEMS[k].label+'</h4><p>'+NAV_ITEMS[k].desc+'</p></div><button class="btn ghost sm" style="width:auto;padding:6px 10px" onclick="event.stopPropagation();pickSlot(\''+k+'\')">⬆ 하단으로</button></div>').join('');
+  const ne=document.getElementById('nav-edit');if(ne)ne.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap">'+navCfg.map((k,i)=>'<div class="chip on" style="display:flex;gap:6px;align-items:center">'+NAV_ITEMS[k].ic+' '+NAV_ITEMS[k].label+'<span onclick="sendToMore('+i+')" title="더보기로 보내기" style="cursor:pointer;opacity:.8">⬇</span></div>').join('')+'</div><p class="note" style="margin-top:6px">⬇ 를 누르면 그 자리를 무엇으로 채울지 고릅니다.</p>';
+  const pk=document.getElementById('nav-pick');if(pk)pk.style.display='none';}
+function saveNav(){store.set('navCfg',navCfg);renderNav();renderMore();}
+/* 더보기 항목을 하단으로: 어느 자리와 바꿀지 선택 */
+function pickSlot(k){const pk=document.getElementById('nav-pick');if(!pk)return;pk.style.display='block';
+  pk.innerHTML='<b style="font-size:14px">'+NAV_ITEMS[k].ic+' '+NAV_ITEMS[k].label+' 을(를) 어느 자리에 넣을까요?</b><p class="muted" style="margin:4px 0 8px">고른 자리에 있던 기능은 더보기로 내려갑니다.</p><div class="row" style="gap:6px;flex-wrap:wrap">'
+    +navCfg.map((c,i)=>'<button class="btn ghost sm" style="width:auto;padding:8px 12px" onclick="swapTab(\''+k+'\','+i+')">'+NAV_ITEMS[c].ic+' '+NAV_ITEMS[c].label+' 자리</button>').join('')
+    +'<button class="btn ghost sm" style="width:auto;padding:8px 12px" onclick="document.getElementById(\'nav-pick\').style.display=\'none\'">취소</button></div>';
+  pk.scrollIntoView&&pk.scrollIntoView({behavior:'smooth'});}
+function swapTab(k,i){if(!NAV_ITEMS[k]||navCfg.includes(k))return;const out=navCfg[i];navCfg[i]=k;saveNav();showToast(NAV_ITEMS[k].label+' → 하단 탭, '+NAV_ITEMS[out].label+' → 더보기');}
+/* 하단 항목을 더보기로: 빈자리를 채울 기능 선택 */
+function sendToMore(i){const k=navCfg[i];const pk=document.getElementById('nav-pick');if(!pk)return;pk.style.display='block';
+  const rest=Object.keys(NAV_ITEMS).filter(x=>!navCfg.includes(x));
+  pk.innerHTML='<b style="font-size:14px">'+NAV_ITEMS[k].label+' 자리에 무엇을 넣을까요?</b><p class="muted" style="margin:4px 0 8px">'+NAV_ITEMS[k].label+' 은(는) 더보기로 내려갑니다.</p><div class="row" style="gap:6px;flex-wrap:wrap">'
+    +rest.map(x=>'<button class="btn ghost sm" style="width:auto;padding:8px 12px" onclick="swapTab(\''+x+'\','+i+')">'+NAV_ITEMS[x].ic+' '+NAV_ITEMS[x].label+'</button>').join('')
+    +'<button class="btn ghost sm" style="width:auto;padding:8px 12px" onclick="document.getElementById(\'nav-pick\').style.display=\'none\'">취소</button></div>';
+  pk.scrollIntoView&&pk.scrollIntoView({behavior:'smooth'});}
+function resetNav(){navCfg=NAV_DEFAULT.slice();saveNav();showToast('기본 탭으로 되돌렸습니다');}
+function go(id){prevScreen=document.querySelector('.screen.active')?.id||'home';document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));const nb=document.getElementById('n-'+navOwner(id));if(nb)nb.classList.add('on');if(id==='more')renderMore();document.querySelector('.screen.active').scrollTop=0;if(id==='list')renderCattle();if(id==='diary')renderDiary();if(id==='proto')renderProto();if(id==='home')renderHome();if(id==='meds')renderMeds();if(id==='market')renderMarkets();if(id==='settings')loadFarm();if(id==='status')renderStatus();if(id==='pnl')prefillPnl();if(id==='repro')renderRepro();if(id==='heat')openHeat();if(id==='epd')initEPD();if(id==='archive')renderArchive();if(id==='alerts')renderAlerts();if(id==='exp')renderBackupList();if(id==='brain')renderBrain();if(id==='mkalert'){document.getElementById('mkc-region').textContent=farm.region||'지역미설정';renderMarketAlerts();}if(id==='connect'){connectFrom=(prevScreen==='settings'?'settings':'aiset');loadConnect();}}
 
 /* ===== 개체 목록/분류 ===== */
 function showCat(c){catFilter=c;go('list');}
@@ -716,9 +823,10 @@ function renderChips(){document.getElementById('cat-chips').innerHTML=CATS.map(c
 function renderCattle(){renderChips();const q=(document.getElementById('cattle-q').value||'').trim();const list=herd.filter(a=>{const okC=catFilter==='전체'||catKey[a.cat]===catFilter;const okQ=!q||a.t.includes(q)||(a.name||'').includes(q);return okC&&okQ;});document.getElementById('cattlelist').innerHTML=list.map(a=>`<div class="cattle" onclick="openDetail('${a.t}')">${thumb(a)}<div class="info"><h4>${catKey[a.cat]} ${a.t}${a.name?' ('+a.name+')':''}</h4><p>${roleLabel(a)}</p></div><span class="chev">›</span></div>`).join('')||'<p class="muted">결과 없음</p>';}
 
 function openDetail(t){currentCattle=t;const a=herd.find(x=>x.t===t);
+  if(!a){showToast('개체를 찾을 수 없습니다 (삭제·양도됐을 수 있음)');currentCattle=null;go('list');return;}
   /* ─ 헤드 카드 ─ */
   const status=a.cat!=='breed'?catKey[a.cat]:(a.preg?'임신':(a.calving&&!a.aiDate?'분만후':'비임신'));
-  const sc=a.cat==='breed'?(a.preg?'a':'p'):a.cat==='feed'?'g':'b';
+  const sc=a.cat==='breed'?(a.preg?'a':'p'):isFeed(a)?'g':'b';
   let rows='<div class="resultrow"><span>식별번호</span><b>'+(a.idno||a.t)+'</b></div>';
   rows+='<div class="resultrow"><span>월령</span><b>'+ageMo(a)+'개월 (+'+agePlusDays(a)+'일)</b></div>';
   if(a.cat==='breed'){
@@ -746,7 +854,8 @@ function openDetail(t){currentCattle=t;const a=herd.find(x=>x.t===t);
   document.getElementById('status-ratio').textContent=dc.total?dc.done+'/'+dc.total+' 완료':'해당 없음';
   document.getElementById('detail-status').innerHTML=proto.length?proto.map(p=>{const done=isDone(a.t,p.week,p.action);const due=dueOf(a,p.week);const dl=Math.round((due-Date.now())/864e5);return `<div class="wk"><div class="chkbox ${done?'on':''}" onclick="toggleDone('${a.t}',${p.week},'${p.action}')">${done?'✓':''}</div><div class="wkbody"><h4 style="${done?'text-decoration:line-through;color:var(--sub)':''}">${p.label}</h4><p class="muted">${p.week}주차·${actKo[p.action]}·${done?('완료 '+doneSet[dkey(a.t,p.week,p.action)]):(dl<=0?'지금':'D-'+dl)}</p></div></div>`;}).join(''):'<p class="muted">주차별 항목 없음 (출하 관리 단계)</p>';
   const tl=diary.filter(d=>d.cattle===t).sort((x,y)=>y.date.localeCompare(x.date));
-  document.getElementById('detail-timeline').innerHTML=tl.map(d=>`<div class="entry"><div class="meta">${d.date}</div><h4><span class="catpill ${catCls[d.cat]}">${catName[d.cat]}</span>${d.text}</h4></div>`).join('')||'<p class="muted">기록 없음</p>';
+  document.getElementById('detail-timeline').innerHTML=tl.map(d=>`<div class="entry"><div class="meta">${d.date}</div><h4><span class="catpill ${catCls[d.cat]}">${catName[d.cat]}</span>${d.text}${d.cost?' <span class="muted">('+won(d.cost)+'원)</span>':''}</h4></div>`).join('')||'<p class="muted">기록 없음</p>';
+  renderDetailCost(a);
   renderPhotos(t);
   go('detail');}
 function upcoming(a){if(a.cat==='breed'&&!a.preg)return [{week:0,action:'ai_check',label:'발정 관찰·인공수정',due:0}];const proto=a.cat==='breed'?protoPreg:protoCalf;const cur=weeksSince(a.base);return proto.filter(p=>p.week>=cur-1).slice(0,4).map(p=>({...p,due:p.week-cur}));}
@@ -764,14 +873,13 @@ function autoClassify(){
   const calv=document.getElementById('r-calving').value;
   const hasBreedRecord=parity>0||!!ai||!!calv;
   const mo=birth?Math.floor((Date.now()-new Date(birth))/(30.4*864e5)):null;
-  let sex=sexEl.value, cat;
-  if(hasBreedRecord){ sex='F'; cat='breed'; }            // 번식기록 → 암 번식우(경산우)
-  else if(sex==='C'){ cat='feed'; }                       // 거세 → 비육우
-  else if(sex==='M'){ cat=(mo!=null&&mo<7)?'calfM':'feed'; } // 수: 7개월↓ 송아지, 이상 비육우
-  else { cat=(mo!=null&&mo<7)?'calfF':'breed'; }           // 암: 7개월↓ 송아지, 이상 번식우
+  let sex=sexEl.value;
+  if(hasBreedRecord)sex='F';
+  const fatten=(catEl.value==='fatH'||catEl.value==='fatC');   /* 사용자가 암소비육을 골랐으면 유지 */
+  const cat=classifyCat(sex,mo,parity,hasBreedRecord,fatten);
   sexEl.value=sex; catEl.value=cat;
   const sexKo={F:'암',M:'수',C:'거세'}[sex];
-  const catKo={breed:'번식우',feed:(sex==='C'?'비육우(거세)':'비육우(비거세)'),calfF:'암송아지',calfM:'숫송아지'}[cat];
+  const catKo=catKey[cat];
   const reason=hasBreedRecord?'번식기록 감지':(mo!=null?mo+'개월령 기준':'성별 기준');
   document.getElementById('r-autonote').innerHTML='자동 구분: <b>'+sexKo+' · '+catKo+'</b> ('+reason+') — 필요시 구분을 직접 바꿀 수 있어요';
   syncReg();
@@ -793,12 +901,12 @@ const farmRoster=[
   birth:'2022-02-10',aiDate:'2026-02-07',aiRound:1,aiKPN:'1694',calving:'2025-11-20'},
  {t:'9289',sex:'F',cat:'breed',idno:'002-1472-9289-9',kpn:'1087',parity:3,preg:0,name:'',
   birth:'2020-01-20',calving:'2025-12-07'},
- {t:'1144',sex:'M',cat:'feed',idno:'002-1820-1144-3',name:'',birth:'2024-09-01'},
- {t:'2088',sex:'M',cat:'feed',idno:'002-1820-2088-5',name:'',birth:'2024-07-15'},
- {t:'3201',sex:'M',cat:'feed',idno:'002-1820-3201-2',name:'',birth:'2024-10-20'},
- {t:'4055',sex:'M',cat:'feed',idno:'002-1820-4055-7',name:'',birth:'2025-01-05'},
- {t:'5177',sex:'M',cat:'feed',idno:'002-1820-5177-1',name:'',birth:'2024-11-12'},
- {t:'6033',sex:'M',cat:'feed',idno:'002-1820-6033-8',name:'',birth:'2024-08-20'},
+ {t:'1144',sex:'M',cat:'feedB',idno:'002-1820-1144-3',name:'',birth:'2024-09-01'},
+ {t:'2088',sex:'M',cat:'feedB',idno:'002-1820-2088-5',name:'',birth:'2024-07-15'},
+ {t:'3201',sex:'M',cat:'feedB',idno:'002-1820-3201-2',name:'',birth:'2024-10-20'},
+ {t:'4055',sex:'M',cat:'feedB',idno:'002-1820-4055-7',name:'',birth:'2025-01-05'},
+ {t:'5177',sex:'M',cat:'feedB',idno:'002-1820-5177-1',name:'',birth:'2024-11-12'},
+ {t:'6033',sex:'M',cat:'feedB',idno:'002-1820-6033-8',name:'',birth:'2024-08-20'},
  {t:'7781',sex:'M',cat:'calfM',idno:'002-1993-7781-0',name:'',birth:'2026-03-29'},
  {t:'8810',sex:'F',cat:'calfF',idno:'002-1993-8810-2',name:'',birth:'2026-02-25'},
 ];
@@ -809,6 +917,9 @@ function farmKey(idno){const d=(idno||'').replace(/[^0-9]/g,'');return d.length>
 function validIdno(q){const d=q.replace(/[^0-9]/g,'');return d.length===12;}
 /* 이력제 조회 결과 생성(로스터에 없을 때) — 출생·성별·번식정보 모사 */
 function ekapeLookup(idno){
+  /* 2026-09 패치: 이전에는 식별번호만 넣으면 성별·출생일·산차·분만일을 난수로 지어내 '이력제 조회 결과'처럼
+     돌려줬다. 번식 기록을 조작하는 셈이라 제거. 실데이터가 없으면 null 을 돌려주고 사용자가 직접 입력한다. */
+  console.warn('[minanfarm] 이력제 실데이터 없음 — 모형 개체를 생성하지 않습니다:',idno);return null;
   const d=idno.replace(/[^0-9]/g,'');const t=d.slice(7,11);
   const seed=parseInt(d.slice(4))||1;const r=n=>((seed*9301+n*49297)%233280)/233280;
   const female=r(1)>0.4;
@@ -835,7 +946,7 @@ function makeAnimal(head,tail,chk,role){
     a.preg=r(6)>0.5?1:0;
     if(a.preg){const ai=new Date();ai.setMonth(ai.getMonth()-Math.floor(r(7)*8));a.aiDate=ai.toISOString().slice(0,10);a.aiRound=1;}
   }else if(role==='feed'){       /* 비육우: 거세, 7~30개월 */
-    a.sex='C';a.cat='feed';
+    a.sex='C';a.cat='feedC';
     const ageM=7+Math.floor(r(2)*23);
     const b=new Date();b.setMonth(b.getMonth()-ageM);a.birth=b.toISOString().slice(0,10);
   }else if(role==='calfM'){      /* 숫송아지: 0~6개월 */
@@ -889,8 +1000,8 @@ async function searchFarm(){
   if(!q){showToast('농장식별번호(6자리)·개체식별번호(12자리)·관리번호를 입력하세요');return;}
   const qd=q.replace(/[^0-9]/g,'');
   const k=getKeys();const realReady=k.ekape&&k.ekapeProxy;
-  /* 1) 내장(데모) 로스터 직접 매칭 — 관리번호/식별번호 */
-  let hit=farmRoster.find(a=>a.t===q||a.idno.replace(/-/g,'')===qd||(qd.length>=4&&a.idno.replace(/-/g,'').endsWith(qd)));
+  /* 1) 데모 로스터는 '데모' 라고 입력했을 때만 — 실제 번호가 샘플과 겹쳐 가짜가 뜨던 문제 제거 */
+  let hit=(q==='데모')?farmRoster[0]:null;
   if(hit){
     const fkey=farmKey(hit.idno);
     const roster=farmRoster.filter(a=>farmKey(a.idno)===fkey);
@@ -915,6 +1026,133 @@ async function searchFarm(){
     return;
   }
   out.innerHTML='<p class="muted" style="color:var(--danger)">농장식별번호 6자리, 개체식별번호 12자리, 또는 관리번호 4자리를 입력하세요</p>';
+}
+/* ── 앱 실행 시 등록 개체 자동 갱신 (2026-09 패치) ──────────────────────
+   NH하나로목장은 농협의 기관 접근권으로 농장 전체를 받아오지만, 공개 API 는 개체 단건뿐이다.
+   그래서 '이미 등록된' 개체를 한 마리씩 이력제에 다시 물어 출생일·성별·품종을 맞추고,
+   도축 기록(optionNo=3)이 생긴 개체는 출하 완료로 표시한다. 하루 1회, 사용자는 아무것도 하지 않는다. */
+async function refreshRegisteredHerd(manual){
+  if(!proxyBase()){if(manual)showToast('프록시 주소가 없어 갱신할 수 없습니다');return;}
+  const today=new Date().toISOString().slice(0,10);
+  if(!manual&&herdSync.last&&herdSync.last.slice(0,10)===today)return;   /* 하루 1회 */
+  const targets=herd.filter(a=>a.idno&&a.idno.replace(/[^0-9]/g,'').length===12&&!a.slaughtered);
+  if(!targets.length){if(manual)showToast('갱신할 12자리 식별번호 개체가 없습니다');return;}
+  if(manual)showToast('이력제 갱신 중… '+targets.length+'두');
+  let upd=0,slaughter=0,fail=0;
+  const one=async a=>{
+    const d=a.idno.replace(/[^0-9]/g,'');
+    try{
+      const r=await ekapeLookupAPI(d);
+      if(r&&r._real){
+        let changed=false;
+        ['birth','sex','breed'].forEach(f=>{if(r[f]&&r[f]!==a[f]){a[f]=r[f];changed=true;}});
+        a._real=true;delete a._est;a._checked=today;if(changed)upd++;
+      }else{fail++;}
+      /* 도축 기록 확인 — 기록이 하나라도 있으면 도축된 개체 */
+      const u=proxyUrl('animal',{traceNo:d,optionNo:'3'});
+      if(u){const j=await (await fetch(u)).json();const it=j&&j.response&&j.response.body&&j.response.body.items&&j.response.body.items.item;
+        const rec=Array.isArray(it)?it[0]:it;
+        if(rec&&Object.keys(rec).length){a.slaughtered=true;a.slaughterInfo=rec;a._checked=today;slaughter++;}}
+    }catch(e){fail++;}
+  };
+  for(let i=0;i<targets.length;i+=3){await Promise.all(targets.slice(i,i+3).map(one));}
+  store.set('herd',herd);herdSync.last=new Date().toISOString();saveHerdSync();
+  if(typeof renderList==='function'){try{renderList();}catch(e){}}
+  const msg='이력제 갱신 완료 — 변경 '+upd+'두'+(slaughter?', 도축 확인 '+slaughter+'두':'')+(fail?', 조회 실패 '+fail+'두':'');
+  if(manual||upd||slaughter)showToast(msg);
+}
+/* ── 귀표 사진으로 등록 — 나이 든 농가가 12자리를 치지 않도록 AI 가 귀표 번호를 읽는다 ── */
+let _tagPending=false;
+function tagPhotoRegister(){_tagPending=true;document.getElementById('tag-img').click();}
+async function tagPhotoPicked(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;inp.value='';
+  if(!proxyBase()&&!(getKeys().gemini||'').trim()){showToast('AI 연결이 없어 귀표를 읽을 수 없습니다');return;}
+  showToast('귀표 번호 읽는 중…');
+  const b64=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(String(rd.result).split(',')[1]);rd.readAsDataURL(f);});
+  const payload={system_instruction:{parts:[{text:'너는 한우 귀표(이표) 사진에서 개체식별번호를 읽는 OCR 이다. 002 로 시작하는 12자리 숫자만 찾아라. 하이픈이나 공백은 제거한다. 결과는 숫자 12자리만 출력하고, 읽을 수 없으면 NONE 만 출력한다.'}]},
+    contents:[{role:'user',parts:[{inline_data:{mime_type:f.type||'image/jpeg',data:b64}},{text:'개체식별번호를 읽어줘.'}]}],
+    generationConfig:{temperature:0,maxOutputTokens:32}};
+  try{
+    let r;const key=(getKeys().gemini||'').trim();
+    if(proxyBase()&&!key){r=await fetch(proxyUrl('ai',{}),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({mode:'flash',noSearch:true},payload))});}
+    else{const model=await pickGeminiModel(key,'flash');r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload)});}
+    const j=await r.json();
+    const txt=(((j.candidates||[])[0]||{}).content||{}).parts?.map(p=>p.text||'').join('')||'';
+    const m=txt.replace(/[^0-9]/g,'').match(/002\d{9}/);
+    if(!m){showToast('귀표 번호를 읽지 못했습니다 — 번호가 잘 보이게 다시 찍어주세요');return;}
+    const d=m[0];const fmt=d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11)+'-'+d.slice(11);
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
+    set('r-idno',fmt);set('r-tag',d.slice(7,11));set('bulk-q',fmt);
+    showToast('귀표 '+fmt+' 인식 — 이력제 조회 중');
+    go('reg');await importEkape();
+  }catch(e){showToast('귀표 인식 실패: '+(e&&e.message||e));}
+}
+/* ── 개체 목록 사진으로 한 번에 등록 ─────────────────────────────────
+   축협에서 받은 사육개체 출력물, 이력제 사육현황 종이, 본인 하나로목장 개체 목록 화면 등
+   번호가 여러 개 적힌 사진 한 장 → AI 가 002 로 시작하는 12자리를 전부 읽는다 → importIds */
+function listPhotoRegister(){document.getElementById('list-img').click();}
+async function listPhotoPicked(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;inp.value='';
+  const out=document.getElementById('bulk-results');
+  if(!proxyBase()&&!(getKeys().gemini||'').trim()){showToast('AI 연결이 없어 사진을 읽을 수 없습니다');return;}
+  out.innerHTML='<p class="muted">사진에서 개체번호 읽는 중…</p>';
+  const b64=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(String(rd.result).split(',')[1]);rd.readAsDataURL(f);});
+  const payload={system_instruction:{parts:[{text:'너는 한우 개체 목록 사진(종이 출력물, 앱 화면, 귀표 여러 개)에서 개체식별번호를 읽는 OCR 이다. 002 로 시작하는 12자리 숫자를 전부 찾아, 한 줄에 하나씩 숫자만 출력한다. 하이픈·공백은 제거한다. 확실하지 않은 자리는 추측하지 말고 그 번호를 통째로 빼라. 하나도 없으면 NONE 만 출력한다.'}]},
+    contents:[{role:'user',parts:[{inline_data:{mime_type:f.type||'image/jpeg',data:b64}},{text:'개체식별번호를 모두 읽어줘.'}]}],
+    generationConfig:{temperature:0,maxOutputTokens:1024}};
+  try{
+    let r;const key=(getKeys().gemini||'').trim();
+    if(proxyBase()&&!key){r=await fetch(proxyUrl('ai',{}),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({mode:'flash',noSearch:true},payload))});}
+    else{const model=await pickGeminiModel(key,'flash');r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload)});}
+    const j=await r.json();
+    const txt=(((j.candidates||[])[0]||{}).content||{}).parts?.map(p=>p.text||'').join('\n')||'';
+    const ids=extractIds(txt);
+    if(!ids.length){out.innerHTML='<p class="muted" style="color:var(--danger)">사진에서 개체식별번호를 읽지 못했습니다. 번호가 또렷하게 나오도록 가까이서 다시 찍어주세요.</p>';return;}
+    out.innerHTML='<p class="muted">'+ids.length+'개 번호 인식 — 이력제 확인 중…</p>';
+    await importIds(ids,out);
+  }catch(e){out.innerHTML='<p class="muted" style="color:var(--danger)">사진 판독 실패: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>';}
+}
+/* ── 엑셀·CSV 에서 개체식별번호 추출 → (연동 시) 한 마리씩 이력제 조회 → 일괄등록 목록 ── */
+async function importHerdFile(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const out=document.getElementById('bulk-results');
+  out.innerHTML='<p class="muted">파일 읽는 중…</p>';
+  let text='';
+  try{
+    const buf=await f.arrayBuffer();
+    if(/\.csv$/i.test(f.name)){text=new TextDecoder('utf-8').decode(buf);}
+    else{const wb=XLSX.read(buf,{type:'array'});
+      wb.SheetNames.forEach(n=>{text+='\n'+XLSX.utils.sheet_to_csv(wb.Sheets[n]);});}
+  }catch(e){out.innerHTML='<p class="muted" style="color:var(--danger)">파일을 읽지 못했습니다: '+(e&&e.message||e)+'</p>';inp.value='';return;}
+  inp.value='';
+  const ids=extractIds(text);
+  if(!ids.length){out.innerHTML='<p class="muted" style="color:var(--danger)">002 로 시작하는 12자리 개체식별번호를 찾지 못했습니다. 이력제 사육현황 엑셀인지 확인하세요.</p>';return;}
+  await importIds(ids,out);
+}
+/* 002 로 시작하는 12자리 — 하이픈·공백 섞여도 찾는다 */
+function extractIds(text){const found=new Set();
+  (String(text||'').match(/002[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d/g)||[]).forEach(m=>{const d=m.replace(/[^0-9]/g,'');if(d.length===12)found.add(d);});
+  return [...found];}
+/* 번호 목록 → (연동 시) 한 마리씩 이력제 조회 → 일괄등록 목록. 엑셀·사진 두 경로가 공유 */
+async function importIds(ids,out){
+  const k=getKeys();const live=!!proxyBase();   /* 키는 프록시가 갖고 있다 */
+  const fmtId=d=>d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11)+'-'+d.slice(11);
+  const roster=[];let done=0,real=0;
+  const prog=()=>{out.innerHTML='<p class="muted">'+ids.length+'두 발견 · '+(live?('이력제 조회 '+done+'/'+ids.length+' (실데이터 '+real+')'):'이력제 연동 꺼짐 — 번호만 등록, 성별·출생일은 등록 후 수정')+'</p>';};
+  prog();
+  const one=async d=>{
+    let a=null;
+    if(live){try{a=await ekapeLookupAPI(d);}catch(e){a=null;}}
+    if(a){real++;}
+    else{a={t:d.slice(7,11),idno:fmtId(d),sex:'F',cat:'breed',name:'',birth:'',preg:0,_est:true};}
+    roster.push(a);done++;prog();
+  };
+  /* 공공데이터 트래픽 제한을 고려해 3개씩 순차 */
+  for(let i=0;i<ids.length;i+=3){await Promise.all(ids.slice(i,i+3).map(one));}
+  roster.sort((a,b)=>a.t.localeCompare(b.t));
+  window._bulkRoster=roster;
+  renderBulk(roster,out,live&&real>0);
+  if(live&&real<ids.length)out.insertAdjacentHTML('beforeend','<p class="note" style="margin-top:8px">'+(ids.length-real)+'두는 이력제 조회에 실패해 번호만 등록됩니다. 사유는 더보기 › 외부 연동 › 연동 실제 동작 상태에서 확인하세요.</p>');
 }
 /* 조회 결과를 일괄등록 목록으로 표시 */
 function renderBulk(roster,out,isReal){
@@ -946,14 +1184,16 @@ function registerAll(){
   setTimeout(()=>go('list'),1200);}
 /* 한 마리만 이력제(EKAPE) 조회 → 직접등록 폼 자동 채움 */
 async function importEkape(){
-  const q=(document.getElementById('r-tag').value||document.getElementById('r-idno').value||'').trim();
-  if(!q){showToast('관리번호 또는 식별번호를 먼저 입력하세요');return;}
-  let a=farmRoster.find(x=>x.t===q||x.idno.replace(/-/g,'').includes(q.replace(/-/g,'')));
-  if(!a){
-    /* 로스터에 없으면 실제 이력제 API 조회 (키 없으면 내장 모형 폴백) */
-    if(validIdno(q)){showToast('이력제 조회 중…');a=await ekapeLookupAPI(q);}
-    if(!a){showToast('이력제 조회 결과 없음 — 번호를 확인하세요');return;}
-  }
+  /* 식별번호 12자리를 우선한다 — 이전엔 관리번호(4자리)가 채워져 있으면 이력제 조회가 절대 안 됐다 */
+  const idv=(document.getElementById('r-idno').value||'').trim();const tv=(document.getElementById('r-tag').value||'').trim();
+  const q=validIdno(idv)?idv:(idv||tv);
+  if(!q){showToast('개체식별번호 12자리를 먼저 입력하세요');return;}
+  let a=null;   /* 데모 로스터(샘플 3두) 매칭 제거 — 실제 번호가 샘플과 겹치면 가짜 정보가 채워지던 문제 */
+  if(!validIdno(q)){showToast('개체식별번호 12자리를 입력하세요 (관리번호 4자리로는 이력제 조회가 안 됩니다)');return;}
+  const k=getKeys();
+  if(!proxyBase()){showToast('이력제 연동이 꺼져 있습니다 — 더보기 › 외부 연동에서 프록시 주소를 입력하세요');return;}
+  showToast('이력제 조회 중…');a=await ekapeLookupAPI(q);
+  if(!a){const st=apiState.animal;showToast(st&&!st.ok?('이력제 조회 실패: '+st.reason):'이력제에 없는 번호입니다 — 귀표 번호를 확인하세요');return;}
   const set=(id,v)=>{if(v!=null&&v!=='')document.getElementById(id).value=v;};
   set('r-tag',a.t);set('r-idno',a.idno);set('r-sex',a.sex);set('r-base',a.birth);
   set('r-kpn',a.kpn);set('r-parity',a.parity);set('r-aidate',a.aiDate);set('r-aikpn',a.aiKPN);set('r-calving',a.calving);
@@ -978,32 +1218,110 @@ function saveCattle(){
     aiKPN:g('r-aikpn').trim()||null,
     aiRound:g('r-aidate')?1:null,
     calving:g('r-calving')||null,
-    sire:g('r-sire').trim()||null,_manual:true};
+    sire:g('r-sire').trim()||null,_manual:true,
+    origin:g('r-origin')||'own',buyDate:g('r-buydate')||null,
+    buyPrice:g('r-origin')==='buy'?(+g('r-buyprice')||0):0,buyFrom:g('r-buyfrom').trim()||null,
+    regDate:new Date().toISOString().slice(0,10)};
   herd.push(a);store.set('herd',herd);
   showToast('등록 완료 — '+catKey[a.cat]+' '+t);
-  ['r-tag','r-idno','r-name','r-kpn','r-parity','r-aidate','r-aikpn','r-calving','r-sire'].forEach(id=>document.getElementById(id).value='');
+  ['r-tag','r-idno','r-name','r-kpn','r-parity','r-aidate','r-aikpn','r-calving','r-sire','r-buydate','r-buyprice','r-buyfrom'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('r-origin').value='own';document.getElementById('r-buywrap').style.display='none';
   go('list');renderHome();}
 
 /* ===== 일지 ===== */
 function renderDiary(){const sel=document.getElementById('diary-filter');if(sel.options.length<=1)herd.forEach(c=>{const o=document.createElement('option');o.value=c.t;o.textContent=catKey[c.cat]+' '+c.t;sel.appendChild(o);});const f=sel.value;const list=diary.filter(d=>!f||d.cattle===f).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('diary-list').innerHTML=list.map(d=>{const c=herd.find(x=>x.t===d.cattle);return `<div class="entry"><div class="meta">${d.date} · ${c?catKey[c.cat]+' '+c.t:d.cattle}</div><h4><span class="catpill ${catCls[d.cat]}">${catName[d.cat]}</span></h4><p>${d.text}</p></div>`;}).join('')||'<p class="muted">일지 없음. ＋로 추가</p>';}
-function openAdd(cattle){const sel=document.getElementById('a-cattle');sel.innerHTML=herd.map(c=>`<option value="${c.t}" ${c.t===cattle?'selected':''}>${catKey[c.cat]} ${c.t}</option>`).join('');document.getElementById('a-date').value=new Date().toISOString().slice(0,10);document.getElementById('a-text').value='';go('add');}
-function saveEntry(){const e={id:Date.now(),cattle:document.getElementById('a-cattle').value,date:document.getElementById('a-date').value,cat:document.getElementById('a-cat').value,text:document.getElementById('a-text').value.trim()};if(!e.text){showToast('내용을 입력하세요');return;}diary.push(e);store.set('diary',diary);showToast('저장됨');const back=prevScreen==='detail'?'detail':'diary';if(back==='detail')openDetail(e.cattle);else{go('diary');renderDiary();}}
+/* 일지 대상 해석: 개체 1두 / 전체 / 우군별 */
+function diaryTargets(v){
+  if(v==='__ALL__')return herd.slice();
+  if((v||'').startsWith('__CAT__:')){const k=v.slice(8);return herd.filter(a=>a.cat===k);}
+  const a=herd.find(x=>x.t===v);return a?[a]:[];
+}
+function diaryCostPreview(){
+  const v=document.getElementById('a-cattle').value;const n=diaryTargets(v).length;const cost=+document.getElementById('a-cost').value||0;
+  const wrap=document.getElementById('a-costmode-wrap');wrap.style.display=n>1?'block':'none';
+  const note=document.getElementById('a-cost-note');if(!note)return;
+  if(n>1&&cost){const mode=document.getElementById('a-costmode').value;const per=mode==='each'?cost:Math.round(cost/n);
+    note.innerHTML='<b>'+n+'두</b>에 기록됩니다 — 개체당 '+won(per)+'원, 합계 '+won(per*n)+'원이 손익 실적에 반영됩니다.';}
+  else if(n>1)note.textContent=n+'두에 같은 기록이 각각 남습니다. 비용을 적으면 두수로 나눠 개체별 원가에 반영됩니다.';
+  else note.textContent='비용은 저장 즉시 해당 개체 원가와 손익 탭 실적에 반영됩니다. 재고 약품을 고르면 수량이 대상 두수만큼 줄고, 약값은 재고 구입비에 이미 잡혀 있어 여기 비용은 0으로 둡니다.';
+}
+function openAdd(cattle){const ms=document.getElementById('a-med');if(ms)ms.innerHTML='<option value="">사용 안 함</option>'+meds.filter(m=>(+m.qty||0)>0).map(m=>'<option value="'+m.id+'">'+m.name+' (남은 '+m.qty+')</option>').join('');const sel=document.getElementById('a-cattle');
+  const groups=Object.keys(catKey).filter(k=>k!=='feed').map(k=>({k,n:herd.filter(a=>a.cat===k).length})).filter(g=>g.n>0);
+  sel.innerHTML='<option value="__ALL__">🐂 전체 개체 ('+herd.length+'두)</option>'+groups.map(g=>'<option value="__CAT__:'+g.k+'">▸ '+catKey[g.k]+' 전체 ('+g.n+'두)</option>').join('')+herd.map(c=>`<option value="${c.t}" ${c.t===cattle?'selected':''}>${catKey[c.cat]} ${c.t}</option>`).join('');
+  if(!cattle)sel.value=herd.length?herd[0].t:'__ALL__';
+  sel.onchange=diaryCostPreview;setTimeout(diaryCostPreview,0);document.getElementById('a-date').value=new Date().toISOString().slice(0,10);document.getElementById('a-text').value='';go('add');}
+function onDiaryMed(){const id=+document.getElementById('a-med').value;const m=meds.find(x=>x.id===id);const ta=document.getElementById('a-text');if(m&&!ta.value.trim())ta.value=m.name+' 투여';}
+function saveEntry(){
+  const sel=document.getElementById('a-cattle').value;const targets=diaryTargets(sel);
+  if(!targets.length){showToast('대상 개체가 없습니다');return;}
+  const text=document.getElementById('a-text').value.trim();if(!text){showToast('내용을 입력하세요');return;}
+  const date=document.getElementById('a-date').value,cat=document.getElementById('a-cat').value;
+  const cost=+document.getElementById('a-cost').value||0;const mode=(document.getElementById('a-costmode')||{}).value||'total';
+  const per=targets.length>1&&mode==='total'?Math.round(cost/targets.length):cost;
+  const medId=+document.getElementById('a-med').value;let medName=null;
+  if(medId){const m=meds.find(x=>x.id===medId);if(m){medName=m.name;m.qty=Math.max(0,(+m.qty||0)-targets.length);store.set('meds',meds);}}
+  const gid=targets.length>1?Date.now():null;
+  targets.forEach((a,i)=>{const e={id:Date.now()+i,cattle:a.t,date,cat,text,cost:per};if(medName)e.med=medName;if(gid){e.group=gid;e.groupN=targets.length;}diary.push(e);});
+  store.set('diary',diary);
+  const e={cattle:targets.length===1?targets[0].t:null};
+  document.getElementById('a-cost').value='';document.getElementById('a-med').value='';
+  if(targets.length>1)showToast(targets.length+'두에 기록 — '+(per?'개체당 '+won(per)+'원, 합계 '+won(per*targets.length)+'원 손익 반영':'비용 없음'));if(targets.length===1)showToast('저장됨 — '+(per?won(per)+'원 원가·손익 반영':'기록 추가'));const back=(prevScreen==='detail'&&e.cattle)?'detail':'diary';if(back==='detail')openDetail(e.cattle);else{go('diary');renderDiary();}}
 
 /* ===== 주차 프로토콜 ===== */
 let protoTab='preg';
 function setProto(t){protoTab=t;document.getElementById('tab-preg').classList.toggle('on',t==='preg');document.getElementById('tab-calf').classList.toggle('on',t==='calf');renderProto();}
 function renderProto(){const arr=protoTab==='preg'?protoPreg:protoCalf;arr.sort((a,b)=>a.week-b.week);document.getElementById('proto-list').innerHTML=arr.map((p,i)=>`<div class="wk"><div class="wknum">${p.week}주</div><div class="wkbody"><h4>${p.label}</h4><p class="muted">${actKo[p.action]}</p></div><button class="del" onclick="toggleAlarm(${i})" style="color:${p.alarm!==false?'var(--amber)':'#c0b8a6'}">${p.alarm!==false?'🔔':'🔕'}</button><button class="del" onclick="delProto(${i})">×</button></div>`).join('');}
-function toggleAlarm(i){const arr=protoTab==='preg'?protoPreg:protoCalf;arr[i].alarm=arr[i].alarm===false;store.set(protoTab==='preg'?'protoPreg':'protoCalf',arr);renderProto();}
+function toggleAlarm(i){const arr=protoTab==='preg'?protoPreg:protoCalf;if(!arr[i]){renderProto();return;}arr[i].alarm=arr[i].alarm===false;store.set(protoTab==='preg'?'protoPreg':'protoCalf',arr);renderProto();}
 async function scheduleProtoAlarms(){if(!document.getElementById('sw-protoalarm').classList.contains('on')){showToast('주차 알림이 꺼져 있습니다');return;}let perm='granted';if('Notification' in window){try{perm=await Notification.requestPermission();}catch(e){}}if(perm!=='granted'){showToast('알림 권한이 필요합니다');return;}const time=document.getElementById('alarm-time').value||'08:00';const now=Date.now();let cnt=0;herd.forEach(a=>protoFor(a).forEach(p=>{if(p.alarm===false)return;if(isDone(a.t,p.week,p.action))return;if(dueOf(a,p.week).getTime()>=now-7*864e5)cnt++;}));store.set('alarmTime',time);showToast(cnt+'건 주차 알림 예약 ('+time+')');}
 function addProto(){const w=+document.getElementById('np-week').value;const cat=document.getElementById('np-cat').value;const label=document.getElementById('np-label').value.trim();if(!label||isNaN(w)){showToast('주차·내용 입력');return;}const arr=protoTab==='preg'?protoPreg:protoCalf;arr.push({week:w,action:cat,label,alarm:true});store.set(protoTab==='preg'?'protoPreg':'protoCalf',arr);document.getElementById('np-label').value='';document.getElementById('np-week').value='';renderProto();showToast('업그레이드됨');}
 function delProto(i){const arr=protoTab==='preg'?protoPreg:protoCalf;arr.splice(i,1);store.set(protoTab==='preg'?'protoPreg':'protoCalf',arr);renderProto();}
 
 /* ===== 약품 ===== */
 function dday(exp){return Math.round((new Date(exp)-Date.now())/864e5);}
-function renderMeds(){let near=0;document.getElementById('med-list').innerHTML=meds.map(m=>{const d=dday(m.exp);const col=d<30?'var(--danger)':d<90?'var(--amber)':'var(--green)';if(d<60)near++;return `<div class="resultrow"><div><b>${m.name}</b><div class="muted" style="margin-top:2px">${m.type}${m.rx?' · 처방대상':''} · 수량 ${m.qty}</div></div><div style="text-align:right"><b style="color:${col}">${m.exp}</b><div class="muted" style="color:${col}">${d<0?'만료':'D-'+d}</div></div></div>`;}).join('')||'<p class="muted">보유 약품 없음</p>';const ec=document.getElementById('exp-count');ec.textContent=near?('임박 '+near):'양호';ec.className='pill '+(near?'d':'g');}
-function photoReg(){document.getElementById('ocrbox').style.display='block';showToast('사진에서 약명·유통기한 인식(데모)');}
-function saveMed(){meds.push({id:Date.now(),name:document.getElementById('m-name').value,type:'항생제',rx:true,qty:+document.getElementById('m-qty').value,exp:document.getElementById('m-exp').value});store.set('meds',meds);document.getElementById('ocrbox').style.display='none';renderMeds();showToast('재고 저장·유통기한 알림 예약');}
-function drugInfo(){const b=document.getElementById('infobox');b.style.display='block';b.innerHTML=`<div class="row between"><b style="font-size:15px">옥시테트라사이클린</b><span class="pill d">처방대상</span></div><div class="resultrow" style="margin-top:6px"><span>효능</span><b>광범위 항생제</b></div><div class="resultrow"><span>부작용</span><b>주사부위 반응 등</b></div><div class="resultrow"><span>휴약기간</span><b style="color:var(--danger)">라벨 확인 필수</b></div><p class="note" style="margin-top:10px">웹에서 효능·부작용·휴약기간을 모아 보여줍니다. 휴약기간 준수·수의사 확인 필요.</p>`;}
+function renderMeds(){let near=0;document.getElementById('med-list').innerHTML=meds.map(m=>{const d=dday(m.exp);const col=d<30?'var(--danger)':d<90?'var(--amber)':'var(--green)';if(d<60)near++;return `<div class="resultrow"><div><b>${m.name}</b><div class="muted" style="margin-top:2px">${m.type}${m.rx===true?' · 처방대상':''} · 수량 ${m.qty}</div></div><div style="text-align:right"><b style="color:${col}">${m.exp}</b><div class="muted" style="color:${col}">${d<0?'만료':'D-'+d}</div><button class="btn ghost sm" style="width:auto;padding:4px 10px;margin-top:4px" onclick="drugInfo(${m.id})">🔎 사용법</button></div></div>`;}).join('')||'<p class="muted">보유 약품 없음</p>';const ec=document.getElementById('exp-count');ec.textContent=near?('임박 '+near):'양호';ec.className='pill '+(near?'d':'g');}
+/* 2026-09 패치: 이전 photoReg() 는 사진을 받지 않고 '옥시테트라사이클린 주사액/2026-09-30/3' 을 고정으로 채웠고,
+   drugInfo() 는 어떤 약이든 옥시테트라사이클린 정보를 보여줬다. 실제 사진 판독·약별 검색으로 교체. */
+function photoReg(){document.getElementById('med-img').click();}
+function manualMed(){const b=document.getElementById('ocrbox');b.style.display='block';document.getElementById('ocr-title').textContent='직접 입력';['m-name','m-exp','m-price'].forEach(id=>document.getElementById(id).value='');document.getElementById('m-date').value=new Date().toISOString().slice(0,10);document.getElementById('m-qty').value=1;document.getElementById('m-rx').value='';}
+async function medPhotoPicked(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;inp.value='';
+  if(!proxyBase()&&!(getKeys().gemini||'').trim()){showToast('AI 연결이 없어 사진을 읽을 수 없습니다 — 직접 입력을 사용하세요');manualMed();return;}
+  showToast('약 라벨 읽는 중…');
+  const b64=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(String(rd.result).split(',')[1]);rd.readAsDataURL(f);});
+  const r=await aiGenerate({search:false,temperature:0,maxTokens:300,
+    system:'너는 동물용의약품 라벨 OCR 이다. 사진에서 제품명(name), 주성분(ingredient), 유통기한(exp, YYYY-MM-DD, 없으면 ""), 포장 단위나 수량(qty, 숫자, 모르면 1), 분류(type: 항생제/구충제/백신/소염진통제/전해질·수액/호르몬제/영양제/기타 중 하나), 처방대상 여부(rx: true/false/null, 라벨에 "수의사 처방" 표시가 있으면 true) 를 JSON 으로만 출력한다. 읽을 수 없는 항목은 빈 값. 설명 문장 금지.',
+    parts:[{inline_data:{mime_type:f.type||'image/jpeg',data:b64}},{text:'라벨을 읽어 JSON 으로.'}]});
+  if(r.error){showToast('라벨 판독 실패: '+r.error);manualMed();return;}
+  const j=parseJsonLoose(r.text)||{};
+  const b=document.getElementById('ocrbox');b.style.display='block';document.getElementById('ocr-title').textContent='📷 인식 결과(수정 가능)';
+  document.getElementById('m-name').value=(j.name||'')+(j.ingredient&&!(j.name||'').includes(j.ingredient)?' ('+j.ingredient+')':'');
+  document.getElementById('m-exp').value=/^\d{4}-\d{2}-\d{2}$/.test(j.exp||'')?j.exp:'';
+  document.getElementById('m-qty').value=+j.qty||1;
+  const ts=document.getElementById('m-type');if([...ts.options].some(o=>o.value===j.type))ts.value=j.type;else ts.value='기타';
+  document.getElementById('m-rx').value=j.rx===true?'1':j.rx===false?'0':'';
+  if(!j.name)showToast('약명을 읽지 못했습니다 — 직접 입력해 주세요');
+}
+function saveMed(){
+  const name=document.getElementById('m-name').value.trim();if(!name){showToast('약명을 입력하세요');return;}
+  const exp=document.getElementById('m-exp').value;if(!exp){showToast('유통기한을 입력하세요 (알림 기준)');return;}
+  const rxv=document.getElementById('m-rx').value;
+  meds.push({id:Date.now(),name,type:document.getElementById('m-type').value||'기타',rx:rxv===''?null:rxv==='1',qty:+document.getElementById('m-qty').value||1,exp,
+    price:+document.getElementById('m-price').value||0,buyDate:document.getElementById('m-date').value||new Date().toISOString().slice(0,10)});
+  document.getElementById('m-price').value='';
+  store.set('meds',meds);document.getElementById('ocrbox').style.display='none';renderMeds();showToast('재고 저장 — 유통기한 임박 시 알림');
+}
+/* 약별 사용법 검색 — 웹 자료 기반 */
+async function drugInfo(id){
+  const m=meds.find(x=>x.id===id);if(!m){showToast('약품을 찾을 수 없습니다');return;}
+  const b=document.getElementById('infobox');b.style.display='block';
+  if(!proxyBase()&&!(getKeys().gemini||'').trim()){b.innerHTML='<b>'+m.name.replace(/</g,'&lt;')+'</b><p class="muted" style="margin-top:6px">AI 연결이 없어 사용법을 검색할 수 없습니다. 제품 라벨과 수의사 안내를 따르세요.</p>';return;}
+  b.innerHTML='<b>'+m.name.replace(/</g,'&lt;')+'</b><p class="muted" style="margin-top:6px">🔎 용법·용량·휴약기간 찾는 중…</p>';
+  const r=await aiGenerate({mode:'flash',maxTokens:1500,
+    system:'너는 한국 한우 농가를 돕는 동물용의약품 정보 도우미다. google_search 로 농림축산검역본부 동물용의약품 허가정보, 제조사 라벨, 수의학 자료를 확인하고 다음을 한국어로 짧게 정리한다: 1) 효능·적응증 2) 소 기준 용법·용량 3) 휴약기간(식육/우유, 반드시 출처 기준) 4) 처방대상 여부 5) 주의사항·부작용 6) 함께 쓰면 안 되는 약. 출처 없는 숫자는 쓰지 말고 "라벨 확인" 이라고 쓴다. 마지막에 수의사 확인 한 줄.',
+    text:'약품명: '+m.name+(m.type?' / 분류: '+m.type:'')});
+  if(r.error){b.innerHTML='<b>'+m.name.replace(/</g,'&lt;')+'</b><p class="muted" style="color:var(--danger);margin-top:6px">검색 실패: '+String(r.error).replace(/</g,'&lt;')+'</p>';return;}
+  b.innerHTML='<div class="row between"><b style="font-size:15px">'+m.name.replace(/</g,'&lt;')+'</b>'+(m.rx===true?'<span class="pill d">처방대상</span>':m.rx===false?'<span class="pill g">일반</span>':'')+'</div><div style="font-size:13.5px;line-height:1.6;margin-top:8px">'+mdToHtml(r.text||'(응답 없음)')+'</div>'+sourcesHtml(r.sources,r.queries)+'<p class="note" style="margin-top:8px">휴약기간은 반드시 제품 라벨을 우선하세요. 처방대상 약품은 수의사 처방이 필요합니다.</p>';
+}
 
 /* ===== AI ===== */
 function explainOn(){return document.getElementById('sw-explain').classList.contains('on');}
@@ -1016,14 +1334,141 @@ function recommend(text){
   } else if(/구충|기생충/.test(text)){
     const has=meds.find(m=>/구충/.test(m.name)||m.type==='구충');
     if(has){short=`보유한 ${has.name} 사용 가능, 용법 준수.`;full=short+' 출하 전 휴약기간을 확인하세요.';}
-    else{short='보유 구충제가 없어 웹에서 일반 정보를 찾았습니다 — 이버멕틴 계열이 일반적이며 제품 라벨·수의사 확인 필요.';full=short+' 처방대상 여부와 휴약기간을 반드시 확인하세요.';}
+    else{short='보유 구충제가 없습니다. (앱 내 규칙 안내 — 웹 조사 아님) 제품 라벨·수의사 확인 필요.';full=short+' 처방대상 여부와 휴약기간을 반드시 확인하세요.';}
   } else {
     short='증상을 알려주시면 보유 약품 기준으로 안내합니다.';
-    full=short+' 보유 약품이 없으면 웹에서 일반 정보를 검색해 추천과 설명을 드리고, 처방·진단은 수의사를 권합니다.';
+    full=short+' Gemini 키를 넣으면 웹 자료조사를 거친 답변을 드립니다. 처방·진단은 수의사를 권합니다.';
   }
   return ex?full:short;
 }
-function ans(text,spoken){const r=recommend(text);const box=document.getElementById('ai-answer');box.innerHTML=`<div style="font-size:13.5px;line-height:1.55">${r}</div>`+(explainOn()?`<p class="note" style="margin-top:8px">참고용입니다. 처방·진단은 수의사 확인이 필요합니다.</p>`:'');if(spoken&&ttsOn())speak(r);}
+/* ── AI 어시스턴트 (2026-09 패치) ────────────────────────────────────
+   이전 버전: ans() 가 recommend() 3분기 규칙표만 돌렸고 Gemini/Claude 키는 저장만 되고 한 번도 호출되지 않았다.
+   "웹에서 찾았습니다" 라는 문구도 거짓이었다.
+   지금: Gemini 키가 있으면 generateContent + google_search 그라운딩으로 실제 웹 조사를 하고 출처를 표시한다.
+   사진(분변 등)은 inline_data 로 함께 보낸다. 키가 없으면 규칙 안내임을 명시하고 웹 조사를 했다고 말하지 않는다. */
+let _aiModel=null;
+async function pickGeminiModel(key,mode){
+  if(_aiModel&&_aiModel.mode===mode)return _aiModel.id;
+  let id=mode==='pro'?'gemini-2.5-pro':'gemini-2.5-flash';
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});
+    if(r.ok){const j=await r.json();const names=(j.models||[]).map(m=>m.name.replace(/^models\//,''))
+        .filter(n=>(n.startsWith('gemini-'))&&!/preview|exp|tts|image|embedding|live|audio|thinking|robot/i.test(n)&&(m=>true)(n));
+      const want=mode==='pro'?/-pro$/:/-flash$/;
+      const cand=names.filter(n=>want.test(n)).sort((a,b)=>parseFloat(b.match(/gemini-([\d.]+)/)?.[1]||0)-parseFloat(a.match(/gemini-([\d.]+)/)?.[1]||0));
+      if(cand.length)id=cand[0];
+    }
+  }catch(e){}
+  _aiModel={mode,id};return id;
+}
+function mdToHtml(t){
+  const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+    .split('\n').map(l=>/^\s*[-*•]\s+/.test(l)?'<div style="padding-left:12px">• '+l.replace(/^\s*[-*•]\s+/,'')+'</div>':(l.trim()?'<div>'+l+'</div>':'<div style="height:6px"></div>')).join('');
+}
+async function ans(text,spoken,image){
+  const box=document.getElementById('ai-answer');
+  const k=getKeys();const key=(k.gemini||'').trim();const viaProxy=!!proxyBase();
+  const note=explainOn()?`<p class="note" style="margin-top:8px">참고용입니다. 처방·진단은 수의사 확인이 필요합니다.</p>`:'';
+  if(!key&&!viaProxy){
+    const r=recommend(text||'');
+    box.innerHTML=`<p class="note" style="margin-bottom:8px">AI 연결이 없어 <b>앱 내 규칙 안내</b>만 표시합니다 (웹 조사 안 함). 프록시 주소가 설정되면 키 입력 없이 실제 자료조사를 합니다.</p><div style="font-size:13.5px;line-height:1.55">${r}</div>`+note;
+    if(spoken&&ttsOn())speak(r);return;
+  }
+  const modeEl=document.getElementById('ai-mode-pill');const mode=modeEl&&/프로/.test(modeEl.textContent)?'pro':'flash';
+  box.innerHTML='<p class="muted">🔎 웹 자료조사 중…'+(image?' (사진 포함)':'')+'</p>';
+  const medList=(typeof meds!=='undefined'&&meds.length)?meds.map(m=>m.name+(m.type?'('+m.type+')':'')).join(', '):'없음';
+  const sys=`당신은 한국 한우 농가를 돕는 사양·수의 정보 조언자다. 한국어로, 농가가 바로 실행할 수 있게 짧고 구체적으로 답한다.
+반드시 google_search 로 최신 자료(국립축산과학원, 농협, 축평원, 수의학 자료 등)를 확인하고 근거를 붙인다. 모르는 것은 모른다고 한다.
+처방대상 약품·진단은 수의사 확인이 필요함을 마지막에 한 줄로 안내한다. 농가 보유 약품: ${medList}. 농장 지역: ${(typeof farm!=='undefined'&&farm.region)||'전남 고흥'}.`;
+  const parts=[];
+  if(image)parts.push({inline_data:{mime_type:image.mime,data:image.b64}});
+  parts.push({text:text||(image?'이 사진을 분석해줘.':'')});
+  try{
+    const payload={system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],tools:[{google_search:{}}],
+        generationConfig:{temperature:0.4,maxOutputTokens:2048}};
+    let r,model;
+    if(viaProxy&&!key){   /* 키는 워커에 있다 — 앱은 프록시로만 보낸다 */
+      r=await fetch(proxyUrl('ai',{}),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({mode},payload))});
+    }else{
+      model=await pickGeminiModel(key,mode);
+      r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
+        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload)});
+    }
+    const j=await r.json();model=model||j._model||'(프록시 선택)';
+    if(!r.ok){const msg=(j.error&&j.error.message)||('HTTP '+r.status);
+      box.innerHTML='<p class="muted" style="color:var(--danger)">AI 호출 실패 ('+r.status+'): '+msg.replace(/</g,'&lt;')+'</p><p class="note">400/403은 키 오류, 429는 무료 한도 초과, 501은 프록시에 GEMINI_API_KEY 가 없는 상태입니다.</p>';return;}
+    const c=(j.candidates||[])[0];
+    const txt=((c&&c.content&&c.content.parts)||[]).map(p=>p.text||'').join('\n').trim();
+    const gm=c&&c.groundingMetadata;
+    const chunks=((gm&&gm.groundingChunks)||[]).map(x=>x.web).filter(Boolean);
+    const queries=(gm&&gm.webSearchQueries)||[];
+    let html='<div style="font-size:13.5px;line-height:1.6">'+mdToHtml(txt||'(응답 없음)')+'</div>';
+    if(chunks.length){html+='<p class="note" style="margin-top:10px;margin-bottom:4px">출처</p>'+chunks.slice(0,6).map((w,i)=>'<div style="font-size:12.5px;padding:2px 0">'+(i+1)+'. <a href="'+w.uri+'" target="_blank" rel="noopener" style="color:var(--blue)">'+(w.title||w.uri).replace(/</g,'&lt;')+'</a></div>').join('');}
+    else if(queries.length){html+='<p class="note" style="margin-top:10px">검색어: '+queries.map(q=>q.replace(/</g,'&lt;')).join(' · ')+' (출처 링크는 이 모델 응답에 포함되지 않았습니다)</p>';}
+    else{html+='<p class="note" style="margin-top:10px">⚠️ 이 답변은 웹 검색 없이 모델 지식만으로 생성됐습니다.</p>';}
+    html+='<p class="muted" style="font-size:11.5px;margin-top:6px">모델: '+model+'</p>'+note;
+    box.innerHTML=html;
+    if(spoken&&ttsOn())speak(txt);
+  }catch(e){box.innerHTML='<p class="muted" style="color:var(--danger)">AI 호출 실패: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>';}
+}
+function setSettle(id,v){const r=archive.find(x=>x.id===id);if(!r)return;r.settle=+v||0;saveArchive();showToast('정산액 저장');}
+/* 출하·양도 기록의 수입 (원) — 등급 실데이터 > 수동 정산액 > 판매가 */
+function recordRevenue(r){
+  if(r.type==='ship'){if(r.grade&&r.carcassWt&&r.price)return Math.round(r.carcassWt*r.price);return (+r.settle||0)*10000;}
+  if(r.type==='transfer')return (+r.salePrice||0)*10000;
+  return 0;
+}
+/* ── 개체별 원가·손익 ── */
+function animalCosts(a){
+  const care=diary.filter(d=>d.cattle===a.t).reduce((s,d)=>s+(+d.cost||0),0);   /* 원 */
+  const buy=(+a.buyPrice||0)*10000;
+  return {buy,care,total:buy+care};
+}
+function renderDetailCost(a){
+  const el=document.getElementById('detail-cost');if(!el)return;
+  const c=animalCosts(a);
+  el.innerHTML='<div class="row between"><b style="font-size:15px">💰 투입 원가</b><b>'+won(c.total/10000)+'만원</b></div>'
+    +'<div class="grid2" style="margin-top:8px"><div class="field"><span class="label">출처</span><select class="input" id="dc-origin" onchange="saveDetailCost(\''+a.t+'\')"><option value="own"'+(a.origin!=='buy'?' selected':'')+'>자가생산</option><option value="buy"'+(a.origin==='buy'?' selected':'')+'>입식(구입)</option></select></div>'
+    +'<div class="field"><span class="label">입식비 (만원)</span><input class="input" type="number" id="dc-buy" value="'+(a.buyPrice||'')+'" placeholder="0" onchange="saveDetailCost(\''+a.t+'\')"></div></div>'
+    +'<div class="resultrow"><span>약품·진료비 누적 (일지 기록)</span><b>'+won(c.care/10000)+'만원</b></div>'
+    +'<p class="note" style="margin-top:6px">사료비는 손익 탭에서 두수 기준으로 추정합니다. 이 개체를 팔면 판매가 − 투입원가가 개체 손익이 됩니다.</p>';
+}
+function saveDetailCost(t){const a=herd.find(x=>x.t===t);if(!a)return;a.origin=document.getElementById('dc-origin').value;a.buyPrice=+document.getElementById('dc-buy').value||0;store.set('herd',herd);renderDetailCost(a);showToast('원가 저장');}
+
+/* 공통 AI 호출: {system,parts,search,mode,maxTokens} → {text,sources,queries,model,error,status} */
+async function aiGenerate(o){
+  const key=(getKeys().gemini||'').trim();const viaProxy=!!proxyBase();
+  if(!key&&!viaProxy)return {error:'AI 연결 없음',status:0};
+  const payload={system_instruction:{parts:[{text:o.system||''}]},contents:[{role:'user',parts:o.parts||[{text:o.text||''}]}],
+    generationConfig:{temperature:o.temperature==null?0.3:o.temperature,maxOutputTokens:o.maxTokens||2048}};
+  if(o.search!==false)payload.tools=[{google_search:{}}];
+  let r,model;
+  try{
+    if(viaProxy&&!key){r=await fetch(proxyUrl('ai',{}),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({mode:o.mode||'flash',noSearch:o.search===false},payload))});}
+    else{model=await pickGeminiModel(key,o.mode||'flash');r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload)});}
+    const j=await r.json();model=model||j._model||'(프록시)';
+    if(!r.ok)return {error:(j.error&&j.error.message)||('HTTP '+r.status),status:r.status,model};
+    const c=(j.candidates||[])[0];
+    const text=((c&&c.content&&c.content.parts)||[]).map(p=>p.text||'').join('\n').trim();
+    const gm=c&&c.groundingMetadata;
+    return {text,sources:((gm&&gm.groundingChunks)||[]).map(x=>x.web).filter(Boolean),queries:(gm&&gm.webSearchQueries)||[],model,status:r.status};
+  }catch(e){return {error:String(e&&e.message||e),status:-1,model};}
+}
+function sourcesHtml(src,queries){
+  if(src&&src.length)return '<p class="note" style="margin-top:10px;margin-bottom:4px">출처</p>'+src.slice(0,6).map((w,i)=>'<div style="font-size:12.5px;padding:2px 0">'+(i+1)+'. <a href="'+w.uri+'" target="_blank" rel="noopener" style="color:var(--blue)">'+(w.title||w.uri).replace(/</g,'&lt;')+'</a></div>').join('');
+  if(queries&&queries.length)return '<p class="note" style="margin-top:10px">검색어: '+queries.map(q=>String(q).replace(/</g,'&lt;')).join(' · ')+' (출처 링크 미포함)</p>';
+  return '<p class="note" style="margin-top:10px">⚠️ 웹 검색 없이 모델 지식만으로 생성됐습니다.</p>';
+}
+function parseJsonLoose(t){try{return JSON.parse(String(t).replace(/```json|```/g,'').trim());}catch(e){const m=String(t).match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0]);}catch(e2){}}return null;}}
+let _aiPendingPrompt='';
+function aiImageAsk(prompt){_aiPendingPrompt=prompt||document.getElementById('ai-text').value.trim()||'이 사진을 보고 한우 사양관리 관점에서 알려줘.';document.getElementById('ai-img').click();}
+function aiImagePicked(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{const b64=String(rd.result).split(',')[1];ans(_aiPendingPrompt,false,{mime:f.type||'image/jpeg',b64});};
+  rd.readAsDataURL(f);inp.value='';
+}
 function askText(){const t=document.getElementById('ai-text').value.trim();if(!t){showToast('질문을 입력하세요');return;}ans(t,false);}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.lang='ko-KR';speechSynthesis.speak(u);}catch(e){}}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){showToast('음성 미지원 — 네이티브 앱에서 지원');ans('송아지 흰색 설사',true);return;}const rec=new SR();rec.lang='ko-KR';rec.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('ai-text').value=t;ans(t,true);};rec.onerror=()=>showToast('음성 인식 오류');rec.start();showToast('듣는 중…');}
@@ -1032,6 +1477,38 @@ function saveKeys(){const k=store.get('keys')||{};k.gemini=document.getElementBy
 
 /* ════════ 외부 연동 키 관리 + 실데이터 API 계층 ════════ */
 function getKeys(){return store.get('keys')||{};}
+
+/* ── 외부 API 공통 계층 (2026-09 패치) ──────────────────────────────
+   브라우저에서 data.go.kr / KAMIS / 카카오를 직접 호출하면 CORS로 차단된다.
+   따라서 모든 외부 호출은 프록시 경유를 원칙으로 하고, 프록시가 없으면
+   네트워크를 때리지 않고 즉시 모형으로 전환하되 그 사실을 화면에 남긴다.
+   (이전 버전은 try/catch가 실패를 삼켜 모형 데이터를 실데이터처럼 표시했다) */
+const apiState={};
+/* 워커를 배포한 뒤 아래에 주소를 넣으면 사용자는 앱에서 아무것도 입력하지 않아도 된다.
+   모든 키(공공데이터·Gemini·KAMIS)는 워커의 Secrets 에만 있고 앱에는 없다. */
+const DEFAULT_PROXY='';   /* 예: 'https://minanfarm-proxy.계정명.workers.dev' */
+function proxyBase(){const p=((getKeys().ekapeProxy||'').trim()||DEFAULT_PROXY);return p?p.replace(/\/+$/,''):'';}
+function proxyUrl(svc,params){const b=proxyBase();if(!b)return '';
+  const q=new URLSearchParams(Object.assign({svc:svc},params||{}));return b+'/?'+q.toString();}
+function markReal(svc){apiState[svc]={ok:true};renderApiState();}
+function markMock(svc,reason){apiState[svc]={ok:false,reason:reason};
+  console.warn('[minanfarm] '+svc+' 실데이터 실패 → 내장 모형 사용: '+reason);renderApiState();}
+function renderApiState(){
+  const el=document.getElementById('api-state');if(!el)return;
+  const label={animal:'개체조회',farm:'농장개체',grade:'등급판정',kamis:'시세',kakao:'알림톡'};
+  const rows=Object.keys(apiState).map(function(k){const v=apiState[k];
+    return '<div class="row between" style="padding:4px 0"><span style="font-size:13px">'+(label[k]||k)+
+      '</span><span class="pill '+(v.ok?'g':'')+'">'+(v.ok?'실데이터':'모형')+'</span></div>'+
+      (v.ok?'':'<p class="note" style="margin:0 0 6px">'+v.reason+'</p>');}).join('');
+  el.innerHTML=rows?('<div class="card"><b style="font-size:14px">연동 실제 동작 상태</b>'+rows+'</div>'):'';}
+/* 개체 응답 정규화 — 기본 프록시는 data.go.kr 원형, 확장 프록시는 평탄 형태를 준다 */
+function pickAnimal(j){if(!j)return null;
+  const it=j&&j.response&&j.response.body&&j.response.body.items&&j.response.body.items.item;
+  const rec=Array.isArray(it)?it[0]:it;
+  if(rec&&(rec.birthYmd||rec.birthDate))return rec;
+  if(j.birthYmd||j.birthDate)return j;
+  if(Array.isArray(j.items)&&j.items.length)return j.items[0];
+  return null;}
 function loadConnect(){
   const k=getKeys();
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};
@@ -1039,13 +1516,13 @@ function loadConnect(){
   set('k-ekapeproxy',k.ekapeProxy);
   set('k-kakao',k.kakao);set('k-ksender',k.kakaoSender);set('k-kto',k.kakaoTo);
   const badge=(id,on)=>{const el=document.getElementById(id);if(el){el.textContent=on?'연동됨':'미연동';el.className='pill '+(on?'g':'');}};
-  badge('st-ekape',!!k.ekape);badge('st-kamis',!!k.kamis);badge('st-kakao',!!(k.kakao&&k.kakaoTo));
+  badge('st-ekape',!!proxyBase());badge('st-kamis',!!k.kamis);badge('st-kakao',!!(k.kakao&&k.kakaoTo));
   const auth=farmAuthStatus();
   const fb=document.getElementById('st-farmauth');if(fb){fb.textContent=auth.verified?'인증됨':'미인증';fb.className='pill '+(auth.verified?'g':'');}
   const fld=document.getElementById('auth-regno');if(fld&&!fld.value)fld.value=auth.regno||farm.regno||'';
   const as=document.getElementById('auth-status');
-  if(as)as.textContent=auth.verified?('인증 완료 ('+(auth.regno||'')+') · '+(herdSync.last?'최근 동기화 '+fmt(herdSync.last):'동기화 대기')):'농장경영등록번호를 입력하고 본인인증하세요';
-  const btn=document.getElementById('auth-btn');if(btn)btn.textContent=auth.verified?'📱 재인증':'📱 농장경영주 본인인증';
+  if(as)as.textContent=auth.regno?('등록번호 '+auth.regno+' 저장됨'):'농장경영등록번호를 입력하세요';
+  const btn=document.getElementById('auth-btn');if(btn)btn.textContent='등록번호 저장';
   const rst=document.getElementById('auth-reset');if(rst)rst.style.display=auth.verified?'block':'none';
   const hs=document.getElementById('sw-herdsync');if(hs)hs.classList.toggle('on',!!herdSync.auto);
   apiNote();
@@ -1056,7 +1533,7 @@ function saveConnect(){
   k.ekapeProxy=g('k-ekapeproxy');
   k.kakao=g('k-kakao');k.kakaoSender=g('k-ksender');k.kakaoTo=g('k-kto');
   store.set('keys',k);loadConnect();
-  const active=[k.ekape&&'이력제',k.kamis&&'시세',k.kakao&&k.kakaoTo&&'카카오'].filter(Boolean);
+  const active=[proxyBase()&&'이력제',(proxyBase()||k.kamis)&&'시세',k.kakao&&k.kakaoTo&&'카카오'].filter(Boolean);
   showToast(active.length?(active.join('·')+' 연동 활성화'):'저장됨 — 키 없는 항목은 내장 모형 사용');
 }
 
@@ -1067,23 +1544,18 @@ function apiNote(){const el=document.getElementById('connect-proxy');if(!el)retu
 /* ── 축산물이력제 개체조회 (실제 API + 폴백) ── */
 async function ekapeLookupAPI(idno){
   const k=getKeys();const d=idno.replace(/[^0-9]/g,'');
-  if(k.ekape){
+  if(proxyBase()){
     try{
       /* 실제: 공공데이터포털 '쇠고기이력정보'(데이터 15056898) 개체정보 조회.
          브라우저 직접호출은 CORS로 막히므로, 프록시 주소가 있으면 그 경로로 호출.
          프록시 형식: <proxy>/?svc=animal&traceNo=<식별번호>&optionNo=1 (배포가이드 참조) */
-      let url;
-      if(k.ekapeProxy){
-        const base=k.ekapeProxy.replace(/\/+$/,'');
-        url=base+'/?svc=animal&traceNo='+d+'&optionNo=1';
-      }else{
-        url='https://apis.data.go.kr/1543061/animalInfoService/animalInfo'
-          +'?serviceKey='+encodeURIComponent(k.ekape)
-          +'&traceNo='+d+'&optionNo=1&_type=json';
-      }
+      /* 프록시 없는 직접호출 분기는 CORS로 100% 실패하므로 제거했다 */
+      const url=proxyUrl('animal',{traceNo:d,optionNo:'1'});
+      if(!url){markMock('animal','프록시 주소 미설정 — 브라우저에서 data.go.kr 직접호출은 CORS로 차단됩니다');return ekapeLookup(idno);}
       const res=await fetch(url);const j=await res.json();
-      const it=j?.response?.body?.items?.item;const rec=Array.isArray(it)?it[0]:it;
-      if(rec){
+      if(j&&j.error){markMock('animal','서버 응답: '+j.error);return ekapeLookup(idno);}
+      const rec=pickAnimal(j);   /* 기본/확장 프록시 응답 형태 모두 수용 */
+      if(rec){markReal('animal');
         /* 실제 응답 필드: birthYmd(출생연월일), lsTypeNm(소 종류), sexNm(성별) */
         const sexMap={'암':'F','수':'M','거세':'C','암컷':'F','수컷':'M'};
         const sex=sexMap[(rec.sexNm||'').trim()]||'F';
@@ -1091,12 +1563,12 @@ async function ekapeLookupAPI(idno){
         /* 월령으로 구분 자동판정 */
         const ageMo=birth?Math.floor((Date.now()-new Date(birth))/2.6298e9):24;
         let cat;
-        if(sex==='F')cat=ageMo<7?'calfF':'breed';
-        else cat=ageMo<7?'calfM':'feed';
+        cat=classifyCat(sex,ageMo,0,false,false);
         return {t:d.slice(7,11),idno,sex,name:'',birth,cat,preg:0,
           breed:rec.lsTypeNm||rec.cattleNm||'',_real:true};
       }
-    }catch(e){/* 폴백 */}
+      markMock('animal','프록시는 응답했으나 해당 개체식별번호의 기록이 없습니다');
+    }catch(e){markMock('animal','개체 조회 실패: '+(e&&e.message||e));}
   }
   return ekapeLookup(idno);   /* 내장 모형 */
 }
@@ -1107,7 +1579,11 @@ async function ekapeLookupAPI(idno){
    키/프록시가 없거나 응답이 없으면 null 반환 → 호출부에서 내장 추정으로 폴백. */
 async function ekapeFarmRosterAPI(farmNo){
   const k=getKeys();const fd=(farmNo||'').replace(/[^0-9]/g,'');
-  if(k.ekape&&k.ekapeProxy){
+  /* 2026-09 패치: 공개 쇠고기이력정보 API 는 개체식별번호 단건 조회만 제공한다. 이전 확장 프록시는
+     일련번호 200개를 체크자리 0 고정으로 순회했고(대부분 무효 번호), 앱은 6자리·워커는 7자리를 요구해 400이 났다.
+     되지 않는 경로를 호출하는 대신 사유를 남기고 빈 목록을 돌려준다. */
+  markMock('farm','공개 이력제 API에는 농장 단위 개체목록 조회가 없습니다 — 개체 탭 › 엑셀 가져오기를 사용하세요');
+  if(false&&k.ekape&&k.ekapeProxy){
     try{
       const base=k.ekapeProxy.replace(/\/+$/,'');
       /* 프록시 형식: <proxy>/?svc=farm&farmNo=<6자리 농장식별번호> → 농가 보유 개체 전체 목록.
@@ -1126,12 +1602,13 @@ async function ekapeFarmRosterAPI(farmNo){
           const birth=(it.birthYmd||it.birthDate||'').replace(/[^0-9]/g,'').replace(/(\d{4})(\d{2})(\d{2}).*/,'$1-$2-$3');
           const ageMo=birth?Math.floor((Date.now()-new Date(birth))/2.6298e9):24;
           let cat;
-          if(sex==='F')cat=ageMo<7?'calfF':'breed';else cat=ageMo<7?'calfM':'feed';
+          cat=classifyCat(sex,ageMo,0,false,false);
           return {t,idno:idno.length===12?idno.slice(0,3)+'-'+idno.slice(3,7)+'-'+idno.slice(7,11)+'-'+idno.slice(11):idno,
             sex,name:'',birth,cat,preg:0,breed:it.lsTypeNm||'',kpn:it.kpn||null,_real:true,_fk:fd};
         });
       }
-    }catch(e){/* 폴백 */}
+      markMock('farm','프록시는 응답했으나 해당 농장번호의 개체가 없습니다');
+    }catch(e){markMock('farm','농장 개체 조회 실패: '+(e&&e.message||e));}
   }
   return null;   /* 실데이터 없음 */
 }
@@ -1150,20 +1627,11 @@ async function verifyFarmOwner(){
   /* 입력한 등록번호를 목장 정보에 저장 */
   if(regno!==farm.regno){farm.regno=regno;store.set('farm',farm);}
   const prev=farmAuthStatus();
-  if(k.ekape){
-    try{
-      /* 실제: 본인인증 후 인증서버에서 농장 토큰 발급 (프록시 경유)
-         const res=await fetch(PROXY+'/farm/verify',{method:'POST',
-           body:JSON.stringify({regno,authType:'phone'})}); const j=await res.json(); */
-      showToast('본인인증 창으로 이동합니다 (실연동 시)');
-    }catch(e){}
-  }
-  if(prev.verified&&prev.regno&&prev.regno!==regno){
-    herdSync.last=null;saveHerdSync();
-  }
-  const auth={verified:true,token:'FARM-'+Date.now(),ts:new Date().toISOString(),regno};
-  store.set('farmAuth',auth);
-  showToast('✅ 농장 본인인증 완료 ('+regno+') — 본인 농가 개체만 조회됩니다');
+  /* 2026-09 패치: 이전 코드는 아무 인증도 하지 않고 verified:true 를 저장한 뒤 '본인인증 완료'라고 표시했다.
+     앱 안에서 이력제 본인인증을 수행하는 경로는 존재하지 않으므로 등록번호 저장만 한다. */
+  if(prev.verified&&prev.regno&&prev.regno!==regno){herdSync.last=null;saveHerdSync();}
+  store.set('farmAuth',{verified:false,ts:new Date().toISOString(),regno});
+  showToast('농장경영등록번호 저장됨 — 앱 내 본인인증은 제공되지 않습니다');
   if(document.getElementById('auth-status'))loadConnect();
   return true;
 }
@@ -1308,11 +1776,12 @@ function clearSynthetic(){
 /* ── 등급판정결과 수신 (실제 API + 폴백) ── */
 async function ekapeGradeAPI(rec){
   const k=getKeys();
-  if(k.ekape&&rec.idno){
+  if(proxyBase()&&rec.idno){
     try{
       const d=rec.idno.replace(/[^0-9]/g,'');
-      const url='https://apis.data.go.kr/B552895/gradeResultInfo/gradeResultInfo'
-        +'?serviceKey='+encodeURIComponent(k.ekape)+'&traceNo='+d+'&_type=json';
+      /* 프록시 경유(svc=grade). 프록시 없으면 CORS로 100% 실패하므로 호출하지 않는다 */
+      const url=proxyUrl('grade',{traceNo:d});
+      if(!url){markMock('grade','프록시 주소 미설정 — 브라우저에서 data.go.kr 직접호출은 CORS로 차단됩니다');return ekapeFetch(rec);}
       const res=await fetch(url);const j=await res.json();
       const it=j?.response?.body?.items?.item;const g=Array.isArray(it)?it[0]:it;
       if(g){
@@ -1322,7 +1791,8 @@ async function ekapeGradeAPI(rec){
           grade:g.gradeNm||g.qgrade,yieldGrade:g.yieldNm||g.ygrade,
           carcassWt:+g.weight||rec.carcassWt,price:+g.cost||0,_real:true};
       }
-    }catch(e){/* 폴백 */}
+      markMock('grade','프록시는 응답했으나 해당 개체의 등급 결과가 없습니다');
+    }catch(e){markMock('grade','등급 조회 실패: '+(e&&e.message||e));}
   }
   return ekapeFetch(rec);    /* 내장 모형 */
 }
@@ -1332,12 +1802,15 @@ async function sendKakao(title,body){
   const k=getKeys();
   if(k.kakao&&k.kakaoTo){
     try{
-      /* 실제: 알림톡 발송(대행사/카카오 i 오픈빌더 API). 서버 프록시 경유 권장 */
-      const res=await fetch('https://api.minanfarm-proxy.example/kakao/send',{
-        method:'POST',headers:{'Content-Type':'application/json','Authorization':'KakaoAK '+k.kakao},
-        body:JSON.stringify({sender:k.kakaoSender,to:k.kakaoTo,title,text:body})});
-      if(res.ok)return {sent:true,via:'kakao'};
-    }catch(e){/* 폴백 */}
+      /* 알림톡은 서버 경유만 가능. 예전 코드의 api.minanfarm-proxy.example 은
+         .example(예약 TLD)라 절대 연결되지 않아 항상 실패했다. 프록시로 교체. */
+      const url=proxyUrl('kakao',{});
+      if(!url){markMock('kakao','프록시 주소 미설정 — 알림톡은 서버 경유 필수. 앱 푸시로 대체합니다');return {sent:false,via:'push'};}
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({key:k.kakao,sender:k.kakaoSender,to:k.kakaoTo,title,text:body})});
+      if(res.ok){markReal('kakao');return {sent:true,via:'kakao'};}
+      markMock('kakao','프록시 응답 '+res.status+' — 앱 푸시로 대체');
+    }catch(e){markMock('kakao','알림톡 발송 실패: '+(e&&e.message||e));}
   }
   return {sent:false,via:'push'};   /* 키 없거나 실패 → 앱 푸시로 통보(pushAlert가 처리) */
 }
@@ -1377,21 +1850,23 @@ async function fetchMarketAPI(region){
   const k=getKeys();
   if(k.kamis&&k.kamisId){
     try{
-      /* 실제: KAMIS 일별 품목별 도소매가격 (한우 경락). 서버 프록시 경유 권장 */
-      const url='https://www.kamis.or.kr/service/price/xml.do?action=dailyPriceByCategoryList'
-        +'&p_cert_key='+encodeURIComponent(k.kamis)+'&p_cert_id='+encodeURIComponent(k.kamisId)
-        +'&p_returntype=json&p_product_cls_code=01&p_item_category_code=500&p_regday=';
+      /* KAMIS는 CORS 헤더를 주지 않아 브라우저 직접호출이 불가능하다. 프록시 경유(svc=kamis) */
+      const url=proxyUrl('kamis',{p_cert_key:k.kamis,p_cert_id:k.kamisId,
+        p_returntype:'json',p_product_cls_code:'01',p_item_category_code:'500',p_regday:''});
+      if(!url){markMock('kamis','프록시 주소 미설정 — KAMIS는 CORS 헤더를 주지 않아 직접호출이 불가능합니다');return collectMarket();}
       const res=await fetch(url);const j=await res.json();
       const row=j?.data?.item?.find?.(x=>/한우|거세/.test(x.item_name||''))||(j?.data?.item?.[0]);
       if(row){const price=parseInt(String(row.dpr1).replace(/[^0-9]/g,''))||null;
-        if(price)return {region,carcassPrice:price,calfBull:null,calfCow:null,house:farm.house||'음성공판장',_real:true};}
-    }catch(e){/* 폴백 */}
+        if(price){markReal('kamis');return {region,carcassPrice:price,calfBull:null,calfCow:null,house:farm.house||'음성공판장',_real:true};}}
+      markMock('kamis','프록시는 응답했으나 한우 품목을 찾지 못했습니다');
+    }catch(e){markMock('kamis','시세 조회 실패: '+(e&&e.message||e));}
   }
   return collectMarket();   /* 폴백: 내장 모형 */
 }
 
 /* 하루 1포인트 시세 기록 (같은 날 중복 방지, 변동 시 갱신) */
 function recordPrice(m){
+  if(!m||!m._real){console.warn('[minanfarm] 모형 시세는 priceHistory 에 저장하지 않습니다');return;}
   const today=new Date().toISOString().slice(0,10);
   const idx=priceHistory.findIndex(p=>p.date===today&&p.region===(m.region||''));
   const point={date:today,region:m.region||'',carcassPrice:m.carcassPrice,calfBull:m.calfBull,calfCow:m.calfCow,ts:new Date().toISOString()};
@@ -1445,7 +1920,7 @@ function feedCostAuto(){
   const g=id=>{const el=document.getElementById(id);return el?(+el.value||0):0;};
   const feedP=g('i-feedp')||600, roughP=g('i-roughp')||300;
   const bh=g('i-breedhead')||herd.filter(a=>a.cat==='breed').length;
-  const fh=g('i-feedhead')||herd.filter(a=>a.cat==='feed').length;
+  const fh=g('i-feedhead')||herd.filter(isFeed).length;
   const bf=g('i-bfeed')||4, br=g('i-brough')||8, ff=g('i-ffeed')||8, fr=g('i-frough')||2;
   const calves=herd.filter(a=>a.cat==='calfM'||a.cat==='calfF');
   let calfKg=0;calves.forEach(a=>calfKg+=calfFeedKg(ageMo(a)));
@@ -1470,19 +1945,20 @@ function observeFarm(){
   /* 시세·비용·손익 자동 산출 */
   let mkt=collectMarket();
   const lastPrice=(typeof priceHistory!=='undefined'?priceHistory:[]).filter(p=>p.region===(farm.region||'')).slice(-1)[0];
-  if(lastPrice){mkt={region:lastPrice.region,carcassPrice:lastPrice.carcassPrice,calfBull:lastPrice.calfBull,calfCow:lastPrice.calfCow,house:farm.house||'음성공판장'};}
+  if(lastPrice){mkt={region:lastPrice.region,carcassPrice:lastPrice.carcassPrice,calfBull:lastPrice.calfBull,calfCow:lastPrice.calfCow,house:farm.house||'음성공판장',_real:true};}
+  const mktReal=!!(mkt&&mkt._real);   /* 모형 시세로는 손익·전망을 판단하지 않는다 */
   const fc=feedCostAuto();
-  const feeders=herd.filter(a=>a.cat==='feed').length;
+  const feeders=herd.filter(isFeed).length;
   /* 연 예상 출하수익(비육우 회전 가정) = 비육두수 × 도체중 × 경락가 */
-  const cw=486;const shipRev=feeders*cw*mkt.carcassPrice;
+  const cw=486;const shipRev=mktReal?feeders*cw*mkt.carcassPrice:null;
   const op=8400000; /* 운영비 기본(전기240+농기계600 만원 환산) */
-  const netYear=shipRev - fc.total - op;
+  const netYear=mktReal?(shipRev - fc.total - op):null;
   return {ts:new Date().toISOString(),total:herd.length,cows:cows.length,
-    feeders,calves:herd.filter(a=>a.cat==='calfM'||a.cat==='calfF').length,
-    pregRate,avgOpen,low,gradeRate,avgPrice,expSoon,
-    region:mkt.region,carcassPrice:mkt.carcassPrice,calfBull:mkt.calfBull,
+    feeders,calves:herd.filter(isCalf).length,growers:herd.filter(isGrow).length,
+    pregRate,avgOpen,low,gradeRate,avgPrice,expSoon,mktReal,
+    region:mkt.region,carcassPrice:mktReal?mkt.carcassPrice:null,calfBull:mktReal?mkt.calfBull:null,house:mkt.house,
     feedCost:Math.round(fc.total),breedFeed:Math.round(fc.breedFeed),feedFeed:Math.round(fc.feedFeed),
-    netYear:Math.round(netYear)};
+    netYear:netYear==null?null:Math.round(netYear)};
 }
 /* 관측 누적 (학습) — 직전과 의미있게 다르면 경험치 증가 */
 function learn(){
@@ -1509,15 +1985,16 @@ function brainThink(){
   const lv=brainLevel();
   /* ① 진단 */
   const diag=[];
-  diag.push('사육 '+o.total+'두 (번식우 '+o.cows+' · 비육우 '+o.feeders+' · 송아지 '+o.calves+')');
+  diag.push('사육 '+o.total+'두 (번식우 '+o.cows+' · 비육우 '+o.feeders+' · 육성우 '+(o.growers||0)+' · 송아지 '+o.calves+')');
   diag.push('수태율 '+o.pregRate+'%'+(o.avgOpen!=null?' · 평균 공태 '+o.avgOpen+'일':''));
   if(o.low)diag.push('저수태우 '+o.low+'두 — 번식 손실 위험');
   if(o.gradeRate!=null)diag.push('출하 1+이상 비율 '+o.gradeRate+'%'+(o.avgPrice?' · 평균 '+won(o.avgPrice)+'원/kg':''));
   /* 사료·조사료 비용 자동계산 진단 */
   diag.push('연 사료비 자동추정 '+won(o.feedCost/10000)+'만원 (번식 '+won(o.breedFeed/10000)+' · 비육 '+won(o.feedFeed/10000)+')');
-  /* 손익 자동 판단 */
-  const profit=o.netYear>=0;
-  diag.push('연 손익 자동판단: '+(profit?'흑자 +':'적자 −')+won(Math.abs(o.netYear)/10000)+'만원'+(profit?' 〔흑자〕':' 〔적자 — 조치 필요〕'));
+  /* 손익 자동 판단 — 실제 시세가 있을 때만 */
+  const profit=o.netYear==null?null:o.netYear>=0;
+  if(o.netYear==null)diag.push('연 손익 자동판단: 시세 실데이터 미연동 — 모형 시세로는 판단하지 않습니다 (손익 탭에서 직접 입력한 계산은 유효)');
+  else diag.push('연 손익 자동판단: '+(profit?'흑자 +':'적자 −')+won(Math.abs(o.netYear)/10000)+'만원'+(profit?' 〔흑자〕':' 〔적자 — 조치 필요〕'));
   if(o.expSoon)diag.push('30일 내 유효기간 임박 약품 '+o.expSoon+'종');
   /* ② 전망 (추세 기반, 경험치 쌓일수록 가능) */
   const fc=[];
@@ -1527,23 +2004,23 @@ function brainThink(){
   if(tO)fc.push('공태일 추세 '+arrow(tO.diff,false)+' (현재 '+tO.cur+'일 vs 평소 '+tO.base+'일)');
   if(tG)fc.push('육질 등급률 추세 '+arrow(tG.diff,true));
   /* 지역 시세 수집·전망 */
-  if(o.region){
-    fc.push('['+o.region+'] 거세우 공판 경락가 '+won(o.carcassPrice)+'원/kg'+(tC?(' · 추세 '+arrow(tC.diff,true)):'')+' (수집 '+o.house+')');
-    if(o.calfBull)fc.push('['+o.region+'] 우시장 수송아지 '+o.calfBull+'만원 — 입식 '+(o.calfBull>460?'고가, 자가생산 비중 확대 검토':'적정, 입식 기회')); 
+  if(!o.mktReal){
+    fc.push('시세 전망 생략 — 공판장·우시장 시세가 아직 실데이터로 연동되지 않았습니다. (모형 수치로 전망을 만들지 않습니다)');
   }else{
-    fc.push('⚠️ 지역 미설정 — 목장 설정에서 지역을 입력하면 우시장·공판장 시세를 수시 수집해 전망합니다.');
+    fc.push('['+(o.region||'전국')+'] 거세우 공판 경락가 '+won(o.carcassPrice)+'원/kg'+(tC?(' · 추세 '+arrow(tC.diff,true)):'')+' (수집 '+o.house+')');
+    if(o.calfBull)fc.push('['+o.region+'] 우시장 수송아지 '+o.calfBull+'만원 — 입식 '+(o.calfBull>460?'고가, 자가생산 비중 확대 검토':'적정, 입식 기회'));
+    if(tC)fc.push('출하 타이밍: 경락가 '+(tC.diff>=0?'상승세 → 비육 마무리 두수 우선 출하 검토':'하락세 → 출하 분산·등급 향상 후 출하 권고'));
+    if(tN)fc.push('수익성 추세 '+arrow(Math.round(tN.diff/10000),true)+'만원 — '+(tN.diff>=0?'개선 중':'악화, 비용구조 점검 필요'));
   }
-  if(tC)fc.push('출하 타이밍: 경락가 '+(tC.diff>=0?'상승세 → 비육 마무리 두수 우선 출하 검토':'하락세 → 출하 분산·등급 향상 후 출하 권고'));
-  if(tN)fc.push('수익성 추세 '+arrow(Math.round(tN.diff/10000),true)+'만원 — '+(tN.diff>=0?'개선 중':'악화, 비용구조 점검 필요'));
   /* ③ 권고(방향) — 컨설턴트 처방 */
   const rec=[];
   /* 손익 기반 최우선 권고 */
-  if(!profit){
+  if(profit===false){
     rec.push('🔴 적자 구조입니다. 우선순위: ① 사료비(연 '+won(o.feedCost/10000)+'만원) 단가 재협상·조사료 자급 확대, ② 저능력우 도태로 사육두수 최적화, ③ 출하 등급 향상으로 두당 단가 제고.');
-  }else{
+  }else if(profit===true){
     rec.push('🟢 흑자 유지 중. 잉여를 우량 암소 입식·시설 개선에 재투자하고, 사료비 변동에 대비해 조사료 비축을 검토하세요.');
   }
-  if(o.region&&tC&&tC.diff>=0)rec.push('출하: '+o.region+' 경락가 상승세이므로 출하 적령 비육우를 '+o.house+'에 우선 출하해 시세 차익을 확보하세요.');
+  if(o.mktReal&&o.region&&tC&&tC.diff>=0)rec.push('출하: '+o.region+' 경락가 상승세이므로 출하 적령 비육우를 '+o.house+'에 우선 출하해 시세 차익을 확보하세요.');
   if(o.pregRate<60)rec.push('번식: 수태율이 낮습니다. 비임신 번식우의 발정 관찰을 강화하고, 장기 공태우는 호르몬 정시수정(CIDR)을 적용하세요.');
   else rec.push('번식: 수태율 양호. 분만 예정우 관리와 송아지 백신 일정을 선제 점검하세요.');
   if(o.low)rec.push('저수태우 '+o.low+'두는 수의사 번식검진 후 경제성 기준으로 도태 여부를 판단하세요.');
@@ -1560,7 +2037,20 @@ function brainThink(){
     card('🧭 방향 제시 (권고)',rec,'var(--amber)')+
     '<p class="note" style="margin-top:4px">AI 자율 분석은 의사결정 참고용입니다. 번식검진·도태·투약 등 최종 판단은 수의사·전문가와 확인하세요.</p>';
   renderBrain();
-  showToast('AI 두뇌 분석 완료 — 학습 Lv.'+lv);
+  showToast('규칙 분석 완료 — 학습 Lv.'+lv);
+  /* ④ AI 전망 — 연결돼 있으면 위 진단을 근거로 웹 자료를 찾아 전망·방향을 추가한다 */
+  brainAI(diag,fc,rec);
+}
+async function brainAI(diag,fc,rec){
+  const out=document.getElementById('brain-out');if(!out)return;
+  if(!proxyBase()&&!(getKeys().gemini||'').trim()){out.insertAdjacentHTML('beforeend','<p class="note">🤖 AI 전망은 AI 연결 후 표시됩니다. 위 분석은 앱 내 규칙 기반입니다.</p>');return;}
+  const hold=document.createElement('div');hold.className='card';hold.innerHTML='<b style="font-size:14px;color:var(--blue)">🤖 AI 전망 (웹 자료 기반)</b><p class="muted" style="margin-top:6px">최신 시세·정책·질병 동향을 찾는 중…</p>';out.appendChild(hold);
+  const region=(typeof farm!=='undefined'&&farm.region)||'전남 고흥';
+  const r=await aiGenerate({mode:'flash',maxTokens:1800,
+    system:'너는 한국 한우 농가 경영 컨설턴트다. 아래 농장 진단을 읽고, google_search 로 최근 1~3개월의 한우 경락가·송아지 가격 동향, 사료값, 정부 정책·보조사업, 인근 가축전염병 발생을 확인한 뒤, 이 농장에 맞는 (1) 향후 3개월 전망 3줄 (2) 지금 할 일 3가지 를 한국어로 짧게 쓴다. 숫자는 출처가 있는 것만 쓰고 추측하지 않는다. 지역: '+region,
+    text:'[진단]\n'+diag.join('\n')+'\n[앱 내 전망]\n'+fc.join('\n')+'\n[앱 내 권고]\n'+rec.join('\n')});
+  if(r.error){hold.innerHTML='<b style="font-size:14px;color:var(--blue)">🤖 AI 전망</b><p class="muted" style="color:var(--danger);margin-top:6px">AI 호출 실패: '+String(r.error).replace(/</g,'&lt;')+'</p>';return;}
+  hold.innerHTML='<b style="font-size:14px;color:var(--blue)">🤖 AI 전망 (웹 자료 기반)</b><div style="font-size:13.5px;line-height:1.6;margin-top:8px">'+mdToHtml(r.text||'(응답 없음)')+'</div>'+sourcesHtml(r.sources,r.queries)+'<p class="muted" style="font-size:11.5px;margin-top:6px">모델: '+r.model+'</p>';
 }
 function renderBrain(){
   if(typeof renderMarketSync==='function')renderMarketSync();
@@ -1774,11 +2264,51 @@ function drawPriceChart(){
 function won(n){return Math.round(n).toLocaleString();}
 /* 개월령별 송아지 1두 일일 배합(입붙임/송아지)사료 kg */
 function calfFeedKg(mo){if(mo<2)return 0.5;if(mo<3)return 1.2;if(mo<4)return 1.8;if(mo<5)return 2.3;if(mo<6)return 2.8;return 3.2;}
+/* 육성우 배합사료 일 급여량 자동추정(kg) — 7~14개월. 농가 급여 기준으로 조정 가능 */
+function growFeedKg(mo){if(mo<9)return 3.5;if(mo<12)return 4.0;return 4.5;}
+/* 실적 손익 — 기록에서 집계. 사료·운영비는 모델 추정치를 그대로 쓴다 */
+function actualPnl(year){
+  const y=String(year||new Date().getFullYear());const inY=d=>(d||'').slice(0,4)===y;
+  const ships=archive.filter(r=>r.type==='ship'&&inY(r.slaughterDate||r.shipDate));
+  const sales=archive.filter(r=>r.type==='transfer'&&inY(r.shipDate));
+  const shipRev=ships.reduce((s,r)=>s+recordRevenue(r),0);
+  const saleRev=sales.reduce((s,r)=>s+recordRevenue(r),0);
+  const bought=herd.concat(archive).filter(a=>a.origin==='buy'&&inY(a.buyDate||a.regDate));
+  const buyCost=bought.reduce((s,a)=>s+(+a.buyPrice||0)*10000,0);
+  const medBuy=meds.filter(m=>inY(m.buyDate)).reduce((s,m)=>s+(+m.price||0),0);
+  const careCost=diary.filter(d=>inY(d.date)).reduce((s,d)=>s+(+d.cost||0),0);
+  const g=id=>{const el=document.getElementById(id);return el?(+el.value||0):0;};
+  const fc=(typeof feedCostAuto==='function')?feedCostAuto():{total:0};
+  const op=(g('i-elec')+g('i-mach'))*10000;
+  const income=shipRev+saleRev, spent=buyCost+medBuy+careCost;
+  return {y,ships:ships.length,sales:sales.length,shipRev,saleRev,bought:bought.length,buyCost,medBuy,careCost,feedEst:Math.round(fc.total||0),op,income,spent,net:income-spent-Math.round(fc.total||0)-op};
+}
+function renderActualPnl(){
+  const el=document.getElementById('actual-pnl');if(!el)return;
+  const a=actualPnl();
+  const row=(k,v,c)=>'<div class="resultrow"><span>'+k+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';
+  const m=v=>won(v/10000)+'만원';
+  el.innerHTML='<div class="row between"><b style="font-size:15px">📒 '+a.y+'년 실적 (기록 기반)</b><span class="pill '+(a.net>=0?'g':'d')+'">'+(a.net>=0?'+':'−')+m(Math.abs(a.net))+'</span></div>'
+    +'<p class="muted" style="margin:4px 0 8px">출하·판매·입식·약품·일지에 적힌 실제 금액으로 계산합니다</p>'
+    +row('출하 정산 ('+a.ships+'두)',m(a.shipRev),'var(--green)')
+    +row('개체 판매·양도 ('+a.sales+'두)',m(a.saleRev),'var(--green)')
+    +row('입식비 ('+a.bought+'두)','−'+m(a.buyCost),'var(--danger)')
+    +row('약품 구입비','−'+m(a.medBuy),'var(--danger)')
+    +row('진료·외부처방 등 (일지)','−'+m(a.careCost),'var(--danger)')
+    +row('사료비 (두수 기준 추정)','−'+m(a.feedEst),'var(--amber)')
+    +row('운영비 (전기·농기계 입력값)','−'+m(a.op),'var(--amber)')
+    +'<p class="note" style="margin-top:8px">초록·빨강은 실제 기록, 노랑은 추정치입니다. 출하 정산은 등급 실데이터가 있으면 도체중×경락가, 없으면 출하기록에 적은 정산액을 씁니다.</p>';
+}
 function prefillPnl(){
+  renderActualPnl();
   const bh=herd.filter(a=>a.cat==='breed').length;
-  const fh=herd.filter(a=>a.cat==='feed').length;
+  const fh=herd.filter(isFeed).length;
   if(bh)document.getElementById('i-breedhead').value=bh;
   if(fh)document.getElementById('i-feedhead').value=fh;
+  /* 실제 시세가 수집돼 있으면 경락가 기본값을 그 값으로 (없으면 사용자가 직접 입력) */
+  const lp=(typeof priceHistory!=='undefined'?priceHistory:[]).slice(-1)[0];
+  if(lp&&lp.carcassPrice)document.getElementById('i-price').value=lp.carcassPrice;
+  const note=document.getElementById('pnl-price-note');if(note)note.textContent=lp&&lp.carcassPrice?('경락가 기본값: '+lp.date+' 수집 실데이터'):'경락가는 직접 입력하세요 (시세 연동 전에는 자동 반영되지 않습니다)';
   calc();
 }
 function setPill(id,val){const el=document.getElementById(id);el.textContent=(val>=0?'+':'−')+won(Math.abs(val)/10000)+'만원';el.className='pill '+(val>=0?'g':'d');}
@@ -1789,10 +2319,14 @@ function calc(){
   const calves=herd.filter(a=>a.cat==='calfM'||a.cat==='calfF');
   let calfKg=0;calves.forEach(a=>calfKg+=calfFeedKg(ageMo(a)));
   const calfFeedCost=calfKg*365*feedP;
-  document.getElementById('calf-info').innerHTML='🍼 송아지 <b>'+calves.length+'두</b> · 일 '+calfKg.toFixed(1)+'kg · 연 '+won(calfFeedCost/10000)+'만원 (개월령 자동반영)';
+  /* ── 육성우 사료 자동계산 (10분류 도입으로 추가 — 이전엔 육성우 사료비가 누락됐다) ── */
+  const growers=herd.filter(isGrow);let growKg=0;growers.forEach(a=>growKg+=growFeedKg(ageMo(a)));
+  const growFeedCost=growKg*365*feedP + growers.length*3*365*roughP;   /* 조사료 두당 3kg 가정 */
+  document.getElementById('calf-info').innerHTML='🍼 송아지 <b>'+calves.length+'두</b> · 일 '+calfKg.toFixed(1)+'kg · 연 '+won(calfFeedCost/10000)+'만원 (개월령 자동반영)'
+    +(growers.length?'<br>🐮 육성우 <b>'+growers.length+'두</b> · 일 배합 '+growKg.toFixed(1)+'kg + 조사료 '+(growers.length*3)+'kg · 연 '+won(growFeedCost/10000)+'만원 (자동추정)':'');
   /* ── 번식우 부문 ── */
   const bh=g('i-breedhead');
-  const bFeed=bh*g('i-bfeed')*365*feedP + bh*g('i-brough')*365*roughP + calfFeedCost;
+  const bFeed=bh*g('i-bfeed')*365*feedP + bh*g('i-brough')*365*roughP + calfFeedCost + growFeedCost;
   const bRev=g('i-calfsell')*g('i-calfprice')*10000;
   const bNet=bRev-bFeed;
   setPill('breed-net',bNet);
@@ -1805,11 +2339,14 @@ function calc(){
   /* ── 공통 운영비 ── */
   const op=(g('i-elec')+g('i-mach'))*10000;
   const net=bNet+fNet-op;
+  renderActualPnl();
   const n=document.getElementById('net');
   n.textContent=(net>=0?'+':'−')+won(Math.abs(net)/10000)+'만원';
   n.className='bignum '+(net>=0?'pos':'neg');
   const ship=g('i-ship');
-  document.getElementById('perhead').textContent='번식우 '+(bNet>=0?'+':'−')+won(Math.abs(bNet)/10000)+'만원 · 비육우 '+(fNet>=0?'+':'−')+won(Math.abs(fNet)/10000)+'만원';
+  const ph=(v,n)=>n?((v/n>=0?'+':'−')+won(Math.abs(v/n)/10000)+'만원/두'):'-';
+  document.getElementById('perhead').innerHTML='번식우 '+(bNet>=0?'+':'−')+won(Math.abs(bNet)/10000)+'만원 (두당 '+ph(bNet,bh)+') · 비육우 '+(fNet>=0?'+':'−')+won(Math.abs(fNet)/10000)+'만원 (두당 '+ph(fNet,fh)+')'
+    +'<br><span style="font-size:12px">수익 '+won((bRev+fRev)/10000)+'만원 − 사료 '+won((bFeed+fFeed)/10000)+'만원 − 운영 '+won(op/10000)+'만원</span>';
 }
 
 /* ===== 목장 설정 ===== */
@@ -1827,7 +2364,11 @@ function updateFarmLabel(){document.getElementById('farmlabel').textContent=farm
 /* ===== 홈 ===== */
 function renderStatus(){document.getElementById('status-list').innerHTML=herd.map(a=>{const dc=doneCount(a);const cd=calvingDue(a),ne=nextEstrus(a);let badge='';if(cd)badge=`<span class="pill a">분만 D-${cd.dleft}</span>`;else if(ne)badge=`<span class="pill d">발정 D-${ne.dleft}</span>`;else if(dc.total)badge=`<span class="pill ${dc.done===dc.total?'g':'b'}">${dc.done}/${dc.total}</span>`;else badge='<span class="pill g">관리중</span>';return `<div class="cattle" onclick="openDetail('${a.t}')">${thumb(a)}<div class="info"><h4>${catKey[a.cat]} ${a.t}</h4><p>${roleLabel(a)}</p></div>${badge}</div>`;}).join('');}
 
-function renderHome(){document.getElementById('s-total').textContent=herd.length;document.getElementById('s-breed').textContent=herd.filter(a=>a.cat==='breed').length;document.getElementById('s-feed').textContent=herd.filter(a=>a.cat==='feed').length;var _cf=document.getElementById('s-calff');if(_cf)_cf.textContent=herd.filter(a=>a.cat==='calfF').length;var _cm=document.getElementById('s-calfm');if(_cm)_cm.textContent=herd.filter(a=>a.cat==='calfM').length;updateFarmLabel();let items=[];herd.forEach(a=>{const cd=calvingDue(a);if(cd&&cd.dleft<=21)items.push({a,label:'분만 예정',sub:'D-'+cd.dleft,d:cd.dleft,col:cd.dleft<=7?'var(--danger)':'var(--amber)'});const ne=nextEstrus(a);if(ne&&ne.dleft<=14)items.push({a,label:'발정 예정',sub:'수정 적기 D-'+ne.dleft,d:ne.dleft,col:ne.dleft<=3?'var(--danger)':'var(--amber)'});const ha=hormoneAI(a);if(ha&&ha.dleft<=14)items.push({a,label:'💉 호르몬 수정',sub:ha.program.slice(0,12)+' D-'+ha.dleft,d:ha.dleft,col:ha.dleft<=0?'var(--danger)':'var(--purple)'});protoFor(a).forEach(p=>{if(isDone(a.t,p.week,p.action))return;const dl=Math.round((dueOf(a,p.week)-Date.now())/864e5);if(dl<=10&&dl>=-30)items.push({a,label:p.label,sub:actKo[p.action]+' '+(dl<=0?'지금':'D-'+dl),d:dl,col:dl<=0?'var(--danger)':'var(--amber)'});});});items.sort((x,y)=>x.d-y.d);document.getElementById('home-todo').innerHTML=items.slice(0,5).map(it=>`<div class="todo" onclick="openDetail('${it.a.t}')" style="cursor:pointer"><div class="dot" style="background:${it.col}"></div><div><h4>${it.a.t} ${it.label}</h4><p>${catKey[it.a.cat]} · ${it.sub}</p></div></div>`).join('')||'<p class="muted">예정된 할 일 없음</p>';renderAlertBanner();}
+function renderHomeStats(){const el=document.getElementById('home-stats');if(!el)return;
+  const cnt=k=>herd.filter(a=>a.cat===k).length;
+  const cells=[['전체',herd.length,'전체']].concat(Object.keys(catKey).filter(k=>k!=='feed').map(k=>[catKey[k],cnt(k),catKey[k]]));
+  el.innerHTML=cells.map(([label,n,f])=>'<div class="stat" onclick="showCat(\''+f+'\')"><b>'+n+'</b><span>'+label+'</span></div>').join('');}
+function renderHome(){renderHomeStats();updateFarmLabel();let items=[];herd.forEach(a=>{const cd=calvingDue(a);if(cd&&cd.dleft<=21)items.push({a,label:'분만 예정',sub:'D-'+cd.dleft,d:cd.dleft,col:cd.dleft<=7?'var(--danger)':'var(--amber)'});const ne=nextEstrus(a);if(ne&&ne.dleft<=14)items.push({a,label:'발정 예정',sub:'수정 적기 D-'+ne.dleft,d:ne.dleft,col:ne.dleft<=3?'var(--danger)':'var(--amber)'});const ha=hormoneAI(a);if(ha&&ha.dleft<=14)items.push({a,label:'💉 호르몬 수정',sub:ha.program.slice(0,12)+' D-'+ha.dleft,d:ha.dleft,col:ha.dleft<=0?'var(--danger)':'var(--purple)'});protoFor(a).forEach(p=>{if(isDone(a.t,p.week,p.action))return;const dl=Math.round((dueOf(a,p.week)-Date.now())/864e5);if(dl<=10&&dl>=-30)items.push({a,label:p.label,sub:actKo[p.action]+' '+(dl<=0?'지금':'D-'+dl),d:dl,col:dl<=0?'var(--danger)':'var(--amber)'});});});items.sort((x,y)=>x.d-y.d);document.getElementById('home-todo').innerHTML=items.slice(0,5).map(it=>`<div class="todo" onclick="openDetail('${it.a.t}')" style="cursor:pointer"><div class="dot" style="background:${it.col}"></div><div><h4>${it.a.t} ${it.label}</h4><p>${catKey[it.a.cat]} · ${it.sub}</p></div></div>`).join('')||'<p class="muted">예정된 할 일 없음</p>';renderAlertBanner();}
 
 async function enableNotif(){if(!('Notification' in window)){showToast('알림 미지원');return;}const p=await Notification.requestPermission();showToast(p==='granted'?'알림 켜짐 — 주차·유통기한 예약':'알림 거부됨');}
 let tt;function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2300);}
@@ -1851,7 +2392,7 @@ function confirmShip(){
     type:'ship',shipDate:document.getElementById('sp-date').value||new Date().toISOString().slice(0,10),
     place:document.getElementById('sp-place').value.trim()||'-',
     alarm:document.getElementById('sw-shipalarm').classList.contains('on'),
-    grade:null,price:null,carcassWt:null,slaughterDate:null,status:'출하·도축대기'
+    grade:null,price:null,carcassWt:null,slaughterDate:null,status:'출하·도축대기',id:Date.now()
   });
   archive.unshift(rec);saveArchive();
   herd.splice(i,1);store.set('herd',herd);
@@ -1862,10 +2403,16 @@ function confirmShip(){
   renderHome();go('list');
 }
 /* ── 양도(매매) 처리 ── */
-function transferOut(t){
+function openTransfer(t){const b=document.getElementById('transfer-box');b.style.display='block';document.getElementById('tr-date').value=new Date().toISOString().slice(0,10);b.scrollIntoView&&b.scrollIntoView({behavior:'smooth'});}
+function confirmTransfer(t){
+  const price=+document.getElementById('tr-price').value||0;const date=document.getElementById('tr-date').value||new Date().toISOString().slice(0,10);
+  const place=document.getElementById('tr-place').value.trim()||'양도(매매)';
+  transferOut(t,{price,date,place});document.getElementById('transfer-box').style.display='none';document.getElementById('tr-price').value='';document.getElementById('tr-place').value='';}
+function transferOut(t,o){
+  o=o||{};
   const i=herd.findIndex(a=>a.t===t);if(i<0)return;
   const a=herd[i];
-  const rec=Object.assign({},a,{type:'transfer',shipDate:new Date().toISOString().slice(0,10),place:'양도(매매)',status:'양도 완료',grade:null,price:null});
+  const rec=Object.assign({},a,{type:'transfer',shipDate:o.date||new Date().toISOString().slice(0,10),place:o.place||'양도(매매)',status:'양도 완료',grade:null,price:null,salePrice:o.price||0,id:Date.now()});
   archive.unshift(rec);saveArchive();
   herd.splice(i,1);store.set('herd',herd);
   pushAlert({kind:'transfer',t,title:'🤝 양도 완료 — '+t,body:catKey[a.cat]+' '+t+' 양도 처리되어 목록에서 제외되었습니다.',read:true});
@@ -1883,6 +2430,8 @@ function saveKpp(){store.set('kppSync',kppSync);}
 
 /* API 응답 모사: 출하 후 경과일이 있으면 도축·등급 결과를 '서버가 보유'한 것으로 간주 */
 function ekapeFetch(rec){
+  /* 2026-09 패치: 이전에는 출하일만 지나면 등급·도체중·경락가를 난수로 지어내 손익에 반영했다. 제거. */
+  console.warn('[minanfarm] 등급판정 실데이터 없음 — 모형 등급을 생성하지 않습니다:',rec&&rec.idno);return null;
   const days=Math.round((Date.now()-new Date(rec.shipDate))/864e5);
   if(days<0)return null;                       /* 아직 출하 전 */
   const seed=(parseInt(rec.t,10)||1)+ (rec.idno?rec.idno.length:0);
@@ -2024,9 +2573,11 @@ function renderArchive(){
         '<div class="resultrow"><span>경락가</span><b>'+won(r.price)+'원/kg</b></div>'+
         '<div class="resultrow"><span>정산 추정</span><b style="color:var(--green)">'+won(revenue/10000)+'만원</b></div>';
     }else if(r.type==='ship'){
-      detail='<p class="muted">도축 등급 통보 대기중 — 축산물품질평가원 알림 수신 시 자동 반영</p>';
+      detail='<p class="muted">도축 등급 통보 대기중 — 등급 연동 전에는 정산서 금액을 직접 적어두세요</p>'
+        +'<div class="row" style="gap:8px;margin-top:6px"><input class="input" type="number" placeholder="정산액 (만원)" value="'+(r.settle||'')+'" onchange="setSettle('+r.id+',this.value)"><span class="muted" style="font-size:12px">만원</span></div>';
     }else{
-      detail='<div class="resultrow"><span>처리</span><b>양도(매매) 완료</b></div>';
+      detail='<div class="resultrow"><span>처리</span><b>'+(r.place||'양도(매매)')+' 완료</b></div>'
+        +'<div class="resultrow"><span>판매가</span><b style="color:var(--green)">'+(r.salePrice?won(r.salePrice)+'만원':'미입력')+'</b></div>';
     }
     return '<div id="arch-'+r.t+'" class="card" style="box-shadow:none;border:1px solid var(--line);margin-bottom:10px">'+
       '<div class="row between"><div><h4 style="font-size:15px;font-weight:800">'+(catKey[r.cat]||'')+' '+r.t+'</h4><p class="muted">'+(r.idno||'')+' · '+(r.type==='ship'?'출하':'양도')+' '+fmt(r.shipDate)+' · '+(r.place||'')+'</p></div>'+gradePill+'</div>'+
@@ -2051,7 +2602,9 @@ const sireEPD={
 const TRAITS=[['cwt','도체중','kg'],['ema','등심단면적','㎠'],['bf','등지방','mm'],['marb','근내지방','지수']];
 /* 암소 EPD: 저장값 없으면 관리번호 기반 의사난수로 생성(데모) */
 function cowEPD(a){
+  if(!a)return {cwt:0,ema:0,bf:0,marb:0,_est:true};
   if(a.epd)return a.epd;
+  /* ⚠️ 실제 유전평가 결과가 없으면 관리번호 기반 의사난수 — 화면에 '예시값' 으로 표시된다 */
   const seed=parseInt(a.t,10)||1;const r=n=>((seed*9301+n*49297)%233280)/233280;
   const e={cwt:+(r(1)*30-2).toFixed(1),ema:+(r(2)*6+1).toFixed(1),bf:+(r(3)*2-1.2).toFixed(1),marb:+(r(4)*1.4+0.1).toFixed(2)};
   a.epd=e;return e;
@@ -2158,7 +2711,8 @@ function renderEPD(){
     ranked.slice(0,4).map(s=>'<div class="cattle" onclick="predictMating(\''+t+'\',\''+s.name.replace('KPN','')+'\')"><div class="tag t-calfM" style="font-size:11px">'+s.name.replace('KPN','')+'</div><div class="info"><h4>'+s.name+'</h4><p>도체중 +'+s.cwt+' · 등심 +'+s.ema+' · 등지방 '+s.bf+' · 근내 '+s.marb+'</p></div><span class="chev">›</span></div>').join('');
 }
 function predictMating(cowT,sireK){
-  const a=herd.find(x=>x.t===cowT);const ce=cowEPD(a);const se=sireEPD[sireK];
+  const a=herd.find(x=>x.t===cowT);if(!a){showToast('암소를 찾을 수 없습니다');renderEPD&&renderEPD();return;}
+  const ce=cowEPD(a);const se=sireEPD[sireK];
   if(!se){showToast('씨수소 EPD 없음');return;}
   /* 자손 EBV ≈ (씨수소EPD + 어미EPD) (EPD=육종가 절반이므로 합이 자손 기대 육종가) */
   const ebv={};TRAITS.forEach(([k])=>ebv[k]=+(se[k]+ce[k]).toFixed(2));
@@ -2313,7 +2867,7 @@ function exportNote(){
   const L=[];const sep='────────────────────';
   L.push('🐂 '+farm.name+' 목장기록 ('+fmt(new Date())+')');
   L.push('사업자/이력 '+(farm.regno||'-'));
-  L.push('총 '+herd.length+'두 · 번식우 '+herd.filter(a=>a.cat==='breed').length+' · 비육우 '+herd.filter(a=>a.cat==='feed').length);
+  L.push('총 '+herd.length+'두 · 번식우 '+herd.filter(a=>a.cat==='breed').length+' · 비육우 '+herd.filter(isFeed).length);
   L.push(sep);L.push('[ 개체 목록 ]');
   herd.forEach(a=>{
     L.push('• '+catKey[a.cat]+' '+a.t+'  '+(a.idno||''));
@@ -2422,7 +2976,9 @@ renderCattle();renderDiary();renderMeds();renderMarkets();calc();renderHome();
 try{if('Notification'in window&&Notification.permission==='granted'){alerts.filter(a=>!a.read&&a.alarm).forEach(fireNotification);}}catch(e){}
 /* 자동 수신 켜져 있으면 출하 대기 개체 도축결과 자동 동기화 */
 try{if(kppSync.auto)syncKPP(false);}catch(e){}
-try{if(herdSync.auto&&farmAuthStatus().verified)syncMyHerd(false);}catch(e){}
+try{migrateCats();archive.forEach((r,i)=>{if(!r.id)r.id=Date.now()+i;});}catch(e){}
+try{renderNav();}catch(e){}
+try{if(herdSync.auto&&proxyBase())setTimeout(()=>refreshRegisteredHerd(false),1500);}catch(e){}
 try{if(brain.autoOn)learn();}catch(e){}
 /* 실시간 시세 자동수집: 앱 실행 시 + 설정 간격마다 백그라운드 동기화 */
 try{
