@@ -58,12 +58,12 @@ recipe: ['유자청 담그기', function () {
 }],
 box: ['계절 박스', function () {
   var B = [['봄', 'b-spring', '김, 미역'], ['여름', 'b-summer', '햇마늘'], ['가을', 'b-autumn', '석류, 햅찹쌀'], ['겨울', 'b-winter', '유자, 유자청']], m = new Date().getMonth(), now = m < 2 || m > 10 ? 3 : m < 5 ? 0 : m < 8 ? 1 : 2;
-  el.innerHTML = '<section class="mfb"><div class="mfb-v"></div><div class="mfb-t"><h1>계절마다 한 상자,<br>고흥에서 보냅니다</h1><p>그 계절에 거둔 것만 골라 일 년에 네 번 보냅니다.</p><div class="mfb-n" role="group" aria-label="계절 고르기">' + B.map(function (b) { return '<button type="button">' + b[0] + '</button>'; }).join('') + '</div><p class="mfb-i" aria-live="polite"></p><p class="mfs-c">구성은 그해 수확에 따라 조금씩 달라집니다.</p>' + btn(MF.go('박스'), '상자 보러 가기', 'k') + '</div></section>';
+  el.innerHTML = '<section class="mfb"><div class="mfb-v"></div><div class="mfb-t"><h1>계절마다 한 상자</h1><p>그런 날을 준비하고 있어요.</p><div class="mfb-n" role="group" aria-label="계절 고르기">' + B.map(function (b) { return '<button type="button">' + b[0] + '</button>'; }).join('') + '</div><p class="mfb-i" aria-live="polite"></p><p class="mfs-c">구성은 그해 수확에 따라 조금씩 달라집니다.</p>' + btn(MF.go('박스'), '상자 보러 가기', 'k') + '</div></section>';
   var set = function (i) { press('.mfb-n button', i); $('.mfb-v').innerHTML = ai(B[i][1], B[i][0] + ' 상자와 모델 민'); $('.mfb-i').innerHTML = '<b>' + B[i][0] + ' 상자</b>' + B[i][2]; }; all('.mfb-n button').forEach(function (b, i) { b.onclick = function () { set(i); }; }); set(now);
 }],
 about: ['민앤팜 소개', function () {
   el.innerHTML = '<section class="mfa"><h1>이력서</h1><dl><div><dt>이름</dt><dd>민앤팜 (MIN&amp;FARM)</dd></div><div><dt>쓰는 사람</dt><dd>허클</dd></div><div><dt>사는 곳</dt><dd>고흥 · 보성</dd></div><div><dt>밭</dt><dd>유자, 석류, 마늘, 찹쌀</dd></div><div><dt>바다</dt><dd>김, 미역</dd></div><div><dt>축사</dt><dd>한우</dd></div><div><dt>잘하는 것</dt><dd>나쁜 해에는 나쁘다고 적습니다. 손편지는 진짜 손으로 씁니다.</dd></div></dl>' +
-    '<div class="mfa-s"><h2>자기소개</h2><p>고흥에서 기르고 거둔 것을 직접 보냅니다. 가게를 거치지 않으니 누가 길렀는지 제가 대답할 수 있습니다.</p><p>농사 이야기와 고흥 이야기도 함께 적습니다. 물건보다 이야기를 먼저 읽으셔도 좋습니다.</p><p class="mfa-n">민앤팜 허클</p></div></section>' +
+    '<div class="mfa-s"><h2>자기소개</h2><p>고흥에서 농사짓는 작은 집이에요. 때가 되면 거둔 것을 직접 보내 드릴게요. 가게를 거치지 않으니 누가 길렀는지 제가 대답할 수 있습니다.</p><p>농사 이야기와 고흥 이야기도 함께 적습니다. 물건보다 이야기를 먼저 읽으셔도 좋습니다.</p><p class="mfa-n">민앤팜 허클</p></div></section>' +
     '<section class="mfs-e"><h2>면접은 언제든 봅니다</h2><div>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡 문의', 'k') : '') + btn(MF.shop(), '기른 것 보기') + '</div></section>';
 }]
 };
