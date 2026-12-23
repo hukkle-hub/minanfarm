@@ -32,7 +32,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=4';
+var ver = '?v=5';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -122,7 +122,8 @@ function footer() {
 /* ── 쇼핑 화면 ── */
 function before(html, cls) { var c = first('#contents') || first('#container') || D.body, d = D.createElement('div'); d.className = cls; d.innerHTML = html; c.insertBefore(d, c.firstChild); if (cls !== 'mfl') { var t = first('#contents .titleArea'); if (t) t.style.setProperty('display', 'none', 'important'); } return d; }
 function title() { var t = first('#contents .titleArea h2, #contents .titleArea h1'); return t && t.textContent.trim(); }
-function on(re) { return re.test(P); }
+var PP = P.replace(/^\/shop\d+(?=\/)/, '');
+function on(re) { return re.test(PP); } /* 주소는 꼭 맨 앞부터 맞춥니다: /board/product/list.html 은 상품 목록이 아닙니다 */
 
 function list() {
   var q = ''; try { q = decodeURIComponent((location.search.match(/[?&]keyword=([^&]*)/) || [])[1] || '').replace(/\+/g, ' '); } catch (e) {}
@@ -132,8 +133,8 @@ function list() {
     '<nav class="mfl-n" aria-label="먹거리 종류"><a href="' + MF.shop() + '" data-shop>전체</a>' + Object.keys(MF.items).map(function (k) { return '<a href="' + MF.go(k) + '"' + (item === k ? ' aria-current="page"' : '') + '>' + k + '</a>'; }).join('') + '</nav>', 'mfl');
   MF.empty = function () { /* 진열한 상품이 아직 없을 때 */
     if (all('#contents .prdList > li').length) return;
-    if (item || !q) H.classList.add('mf-none'); var d = D.createElement('div'); d.className = 'mfl-0';
-    d.innerHTML = '<h2>' + (item ? item + ', 준비하고 있습니다' : '곧 만나실 것') + '</h2>' + (X && X.cut ? '<p><a class="mf-btn k" href="' + S('item&k=' + X.i) + '">' + item + ' 미리 보기' + I.arrow + '</a></p>' : '') + MF.six(item); first('#contents').appendChild(d);
+    H.classList.add('mf-none'); var d = D.createElement('div'); d.className = 'mfl-0';
+    d.innerHTML = '<h2>' + (item ? item + ', 준비하고 있습니다' : q ? '찾으시는 것이 아직 없습니다' : '곧 만나실 것') + '</h2>' + (X && X.cut ? '<p><a class="mf-btn k" href="' + S('item&k=' + X.i) + '">' + item + ' 미리 보기' + I.arrow + '</a></p>' : '') + MF.six(item); first('#contents').appendChild(d);
   };
 }
 MF.six = function (no) { return '<div class="mfl-6">' + Object.keys(MF.items).filter(function (k) { return MF.items[k].cut && k !== no; }).map(function (k) { var X = MF.items[k]; return '<a href="' + S('item&k=' + X.i) + '"><span class="mf-ph">' + img('f-' + X.i, k) + '</span><h3>' + k + '</h3><p>' + X.when + '</p></a>'; }).join('') + '</div>'; };
@@ -158,7 +159,7 @@ function detail() {
       tr.classList.add(/^할인판매가|^최적할인/.test(t) ? 'mfi-sale' : /^판매가/.test(t) ? 'mfi-price' : /소비자가|정가/.test(t) ? 'mfi-old' : /^상품명|국내.해외/.test(t) || !v ? 'mfi-no' : 'mfi-row');
     });
     if (!all('.xans-product-option select, .ec-product-button, .ec-product-radio', area).length) area.classList.add('mfi-1');
-    all('.guideArea .info', area).forEach(function (g) { if (/^\(?최소주문수량\s*1개\s*이상\s*\)?$/.test(g.textContent.trim())) g.style.display = 'none'; });
+    all('.guideArea .info', area).forEach(function (g) { var c = g.cloneNode(true); all('.displaynone', c).forEach(function (x) { x.remove(); }); if (/^\(?최소주문수량1개이상\)?$/.test(c.textContent.replace(/\s/g, ''))) g.style.display = 'none'; });
     var act = first('.productAction'), bar = first('#orderFixArea');
     if (act && bar) { if (W.IntersectionObserver) new IntersectionObserver(function (e) { H.classList.toggle('mf-bar', !e[0].isIntersecting); }).observe(act); else H.classList.add('mf-bar'); }
   }
@@ -269,21 +270,21 @@ MF.items = {
 var KO = { 'BUY IT NOW': '바로 구매', CART: '장바구니', 'WISH LIST': '관심상품', 'SOLD OUT': '품절', 'TOTAL': '합계', '(QUANTITY)': '(수량)', REVIEW: '상품후기', 'Q&A': '상품문의', LIST: '목록', WRITE: '쓰기', 'PAYMENT INFO': '결제 안내', 'DELIVERY INFO': '배송 안내', 'EXCHANGE INFO': '교환 및 반품 안내', 'SERVICE INFO': '서비스 문의', EVENT: '이벤트', 'REGULAR DELIVERY': '정기배송' };
 function ko() { var c = first('#contents'); if (!c || first('#mf-home')) return; var w = D.createTreeWalker(c, 4), n; while ((n = w.nextNode())) { var t = n.nodeValue.trim(); if (KO[t] && !/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName)) n.nodeValue = n.nodeValue.replace(t, KO[t]); } }
 function deco() {
-  if (on(/\/product\/(list|search)\.html/) || (/^\/category\//.test(P)) || (/^\/product\/list/.test(P))) return list();
-  if (on(/\/product\/detail\.html/) || /^\/product\/[^\/]+\/\d+/.test(P)) return detail();
-  if (on(/\/order\/basket\.html/)) return cart();
+  if (on(/^\/product\/(list|search)\.html/) || on(/^\/category\//) || on(/^\/product\/list/)) return list();
+  if (on(/^\/product\/detail\.html/) || on(/^\/product\/[^\/]+\/\d+/)) return detail();
+  if (on(/^\/order\/basket\.html/)) return cart();
   if (on(/^\/board\/(index\.html)?$/)) return help();
-  if (on(/\/order\/order_result\.html/)) return before('<div><h1>고맙습니다.<br>이제 밭으로 갑니다.</h1><p>주문하신 것을 고르고 담아 보내 드리겠습니다. 어디쯤 왔는지는 주문조회에서 보실 수 있어요.</p><a class="mf-btn" href="/myshop/order/list.html">상자 어디쯤인지 보기' + I.arrow + '</a></div>' + MF.ai('thanks', '상자를 안고 웃는 모델 민'), 'mfo');
-  if (on(/\/member\/login\.html/)) { var h = new Date().getHours(); H.classList.add('mf-door'); return before(img('gate', '유자나무가 있는 시골집 대문') + '<h1>들어오세요</h1><p>' + (h < 5 ? '늦은 밤이네요. 편히 보고 가세요.' : h < 11 ? '아침부터 반갑습니다. 차 한 잔 하고 가세요.' : h < 17 ? '마침 쉬는 참이었어요.' : h < 21 ? '저녁은 드셨어요? 잠깐 앉았다 가세요.' : '하루 고생하셨어요. 불 켜 뒀습니다.') + '</p>', 'mfs'); }
-  if (on(/\/member\/(join|agreement|check)\.html/)) { H.classList.add('mf-door'); return before(img('write', '마루에 앉아 공책에 글을 쓰는 민') + '<h1>첫인사를 나눌까요</h1>', 'mfs'); }
-  if (on(/\/member\/(mall_agreement|privacy)\.html/)) { H.classList.add('mf-doc'); return; }
-  if (on(/\/member\//)) { H.classList.add('mf-door'); return; }
+  if (on(/^\/order\/order_result\.html/)) return before('<div><h1>고맙습니다.<br>이제 밭으로 갑니다.</h1><p>주문하신 것을 고르고 담아 보내 드리겠습니다. 어디쯤 왔는지는 주문조회에서 보실 수 있어요.</p><a class="mf-btn" href="/myshop/order/list.html">상자 어디쯤인지 보기' + I.arrow + '</a></div>' + MF.ai('thanks', '상자를 안고 웃는 모델 민'), 'mfo');
+  if (on(/^\/member\/login\.html/)) { var h = new Date().getHours(); H.classList.add('mf-door'); return before(img('gate', '유자나무가 있는 시골집 대문') + '<h1>들어오세요</h1><p>' + (h < 5 ? '늦은 밤이네요. 편히 보고 가세요.' : h < 11 ? '아침부터 반갑습니다. 차 한 잔 하고 가세요.' : h < 17 ? '마침 쉬는 참이었어요.' : h < 21 ? '저녁은 드셨어요? 잠깐 앉았다 가세요.' : '하루 고생하셨어요. 불 켜 뒀습니다.') + '</p>', 'mfs'); }
+  if (on(/^\/member\/(join|agreement|check)\.html/)) { H.classList.add('mf-door'); return before(img('write', '마루에 앉아 공책에 글을 쓰는 민') + '<h1>첫인사를 나눌까요</h1>', 'mfs'); }
+  if (on(/^\/member\/(mall_agreement|privacy)\.html/)) { H.classList.add('mf-doc'); return; }
+  if (on(/^\/member\//)) { H.classList.add('mf-door'); return; }
   if (on(/^\/board\/|^\/article\/|^\/myshop\//)) days();
   if (on(/^\/(board|article)\//)) { H.classList.add('mf-board'); return; }
   if (on(/^\/myshop\//)) H.classList.add('mf-my');
-  if (on(/\/shopinfo\//)) { H.classList.add('mf-doc'); all('#contents .ec-base-fold').forEach(function (f, i) { var c = f.querySelector('.contents'); if (c && !c.textContent.replace(/배송\s*(방법|지역|비용|기간|안내)\s*:/g, '').trim() && !c.querySelector('img')) f.style.display = 'none'; else if (i) f.classList.remove('selected'); }); all('#contents .ec-base-table tr').forEach(function (r) { var d = r.querySelector('td'); if (d && !d.textContent.trim()) r.style.display = 'none'; }); return; }
-  if (on(/\/myshop\/index\.html/) || P === '/myshop/') return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>내 곳간</h1><p>받으신 것과 오고 있는 것이 여기 모입니다.</p>', 'mfk');
-  if (on(/\/myshop\/order\/list\.html/)) return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>오고 있는 상자</h1><p>주문하신 것이 어디쯤인지 보여 드립니다.</p>', 'mfk');
+  if (on(/^\/shopinfo\//)) { H.classList.add('mf-doc'); all('#contents .ec-base-fold').forEach(function (f, i) { var c = f.querySelector('.contents'); if (c && !c.textContent.replace(/배송\s*(방법|지역|비용|기간|안내)\s*:/g, '').trim() && !c.querySelector('img')) f.style.display = 'none'; else if (i) f.classList.remove('selected'); }); all('#contents .ec-base-table tr').forEach(function (r) { var d = r.querySelector('td'); if (d && !d.textContent.trim()) r.style.display = 'none'; }); all('#contents .info').forEach(function (d) { var t = d.previousElementSibling; if (!d.textContent.trim() && !d.querySelector('img')) { d.style.display = 'none'; if (t && t.classList.contains('titleArea')) t.style.setProperty('display', 'none', 'important'); } }); return; }
+  if (on(/^\/myshop\/index\.html/) || PP === '/myshop/') return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>내 곳간</h1><p>받으신 것과 오고 있는 것이 여기 모입니다.</p>', 'mfk');
+  if (on(/^\/myshop\/order\/list\.html/)) return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>오고 있는 상자</h1><p>주문하신 것이 어디쯤인지 보여 드립니다.</p>', 'mfk');
 }
 function run() {
   if (!first('#mf-home, #contents, #container, #wrap')) return; /* 작은 창은 그대로 */
