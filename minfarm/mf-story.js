@@ -12,7 +12,7 @@ day: ['농부의 하루', function () {
     ['5:00', '김 바다로 나가는 새벽', '해보다 먼저 일어납니다. 바람부터 살피고 나갈지 정합니다.', 'd-sea', 1, '#14181F', '#fff'],
     ['7:30', '소 밥부터 챙깁니다', '사람 아침은 그다음입니다. 한 마리씩 얼굴을 보고 지나갑니다.', 'd-barn', 1, '#E9DFC9'],
     ['10:00', '유자를 땁니다', '안개가 걷히면 가위를 듭니다. 꼭지는 짧게 자릅니다.', 'd-yuja', 1, '#F6F2E6'],
-    ['14:00', '상자를 닫습니다', '오전에 딴 것을 고르고, 손편지를 넣고, 택배차를 기다립니다.', 'pack', 1, '#fff'],
+    ['14:00', '상자를 닫습니다', '오전에 딴 것을 고르고, 하나씩 담고, 택배차를 기다립니다.', 'pack', 1, '#fff'],
     ['17:30', '하루가 바다로 집니다', '트럭을 세우고 잠깐 봅니다. 내일 날씨가 저기 있습니다.', 'truck', 0, '#EBC39F'],
     ['21:00', '오늘을 적습니다', '이 일기는 이 시간에 씁니다. 못 쓰는 날도 있습니다.', 'write', 0, '#F2E3BF']];
   el.innerHTML = '<section class="mfd-p"><div class="mfd-v"></div><div class="mfd-x"><h1>농부의 하루</h1><div class="mfd-t"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><path d="M60 10v7M60 103v7M10 60h7M103 60h7"/><path class="h" d="M60 60V34"/><path class="m" d="M60 60V20"/></svg><output for="mfd-r"></output></div><h2 aria-live="polite"></h2><p></p><label for="mfd-r">시간을 옮겨 보세요</label><input id="mfd-r" type="range" min="0" max="5" value="1"></div></section>' + (SET.블로그 ? '<section class="mfs-e"><h2>더 긴 일기는 블로그에 있습니다</h2>' + btn(SET.블로그, '블로그 가기') + '</section>' : '');
@@ -62,9 +62,9 @@ box: ['계절 박스', function () {
   var set = function (i) { press('.mfb-n button', i); $('.mfb-v').innerHTML = ai(B[i][1], B[i][0] + ' 상자와 모델 민'); $('.mfb-i').innerHTML = '<b>' + B[i][0] + ' 상자</b>' + B[i][2]; }; all('.mfb-n button').forEach(function (b, i) { b.onclick = function () { set(i); }; }); set(now);
 }],
 about: ['민앤팜 소개', function () {
-  el.innerHTML = '<section class="mfa"><h1>이력서</h1><dl><div><dt>이름</dt><dd>민앤팜 (MIN&amp;FARM)</dd></div><div><dt>쓰는 사람</dt><dd>허클</dd></div><div><dt>사는 곳</dt><dd>고흥 · 보성</dd></div><div><dt>밭</dt><dd>유자, 석류, 마늘, 찹쌀</dd></div><div><dt>바다</dt><dd>김, 미역</dd></div><div><dt>축사</dt><dd>한우</dd></div><div><dt>잘하는 것</dt><dd>나쁜 해에는 나쁘다고 적습니다. 손편지는 진짜 손으로 씁니다.</dd></div></dl>' +
-    '<div class="mfa-s"><h2>자기소개</h2><p>고흥에서 농사짓는 작은 집이에요. 때가 되면 거둔 것을 직접 보내 드릴게요. 가게를 거치지 않으니 누가 길렀는지 제가 대답할 수 있습니다.</p><p>농사 이야기와 고흥 이야기도 함께 적습니다. 물건보다 이야기를 먼저 읽으셔도 좋습니다.</p><p class="mfa-n">민앤팜 허클</p></div></section>' +
-    '<section class="mfs-e"><h2>면접은 언제든 봅니다</h2><div>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡 문의', 'k') : '') + btn(MF.shop(), '기른 것 보기') + '</div></section>';
+  el.innerHTML = '<section class="mfa"><h1>이력서</h1><dl><div><dt>이름</dt><dd>민앤팜 (MIN&amp;FARM)</dd></div><div><dt>쓰는 사람</dt><dd>허클</dd></div><div><dt>사는 곳</dt><dd>고흥 · 보성</dd></div><div><dt>준비하는 것</dt><dd>유자, 석류, 마늘, 찹쌀, 김, 미역, 한우</dd></div><div><dt>잘하는 것</dt><dd>나쁜 해에는 나쁘다고 적어요.</dd></div><div><dt>못하는 것</dt><dd>글씨요. 악필이라 손편지는 못 넣어요.</dd></div><div><dt>하고 싶은 것</dt><dd>아는 농가와 숨은 명소 소개하기</dd></div></dl>' +
+    '<div class="mfa-s"><h2>자기소개</h2><p>고흥에서 농사짓는 작은 집이에요. 고흥을 보여 드리고, 고흥의 맛도 보여 드리고 싶어요.</p><p>때가 되면 거둔 것을 직접 보내 드릴게요. 이웃집 농산물도 함께 올리려고 준비하고 있어요. 누가 길렀는지는 꼭 적어 둘게요.</p><p>농사 이야기, 고흥 이야기도 적어요. 물건보다 이야기를 먼저 읽으셔도 좋아요.</p><p class="mfa-n">민앤팜 허클</p></div></section>' +
+    '<section class="mfs-e"><h2>면접은 언제든 환영이에요</h2><div>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡 문의', 'k') : '') + btn(MF.shop(), '먹거리 보기') + '</div></section>';
 }]
 };
 P.item = ['미리 보기', function () { /* 아직 팔지 않는 상품의 상세 화면을 미리 봅니다. 주소 예: /index.html?p=item&k=peach */
