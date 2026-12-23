@@ -325,3 +325,4 @@ html.mf-doc #contents .ec-base-table th{padding-left:0!important}
 html.mf-door #contents .ec-base-step{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box}
 }
 @media(min-width:1025px){html.mf-my #contents>.myshopArea{width:100%!important;max-width:1232px!important;margin:0 auto!important;float:none!important;left:auto!important}}
+@media(min-width:1025px){html.mf-cart #contents>:not(#orderFixArea):not(script):not(style){max-width:1232px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}html.mf-cart #contents>:is(.mfk,.mfl-0){padding-left:0!important;padding-right:0!important}}
