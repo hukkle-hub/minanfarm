@@ -34,7 +34,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=10';
+var ver = '?v=11';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -46,6 +46,8 @@ css('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardv
 css('https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap');
 if (!D.querySelector('link[href*="mf.css"]')) css(base + 'mf.css' + ver);
 ['truck', 'table', 'write'].forEach(function (x) { H.style.setProperty('--p-' + x, 'url("' + base + x + '.webp")'); });
+/* 브라우저 탭과 휴대폰 홈 화면 아이콘 */
+(function () { all('link[rel~=icon], link[rel=apple-touch-icon]').forEach(function (l) { l.remove(); }); var L = function (rel, f, s) { var l = D.createElement('link'); l.rel = rel; l.href = base + f; if (s) l.setAttribute('sizes', s); (D.head || H).appendChild(l); }; L('icon', 'icon-48.png', '48x48'); L('icon', 'icon-192.png', '192x192'); L('apple-touch-icon', 'icon-180.png', '180x180'); })();
 MF.js = function (f, cb) { var s = D.createElement('script'); s.src = base + f + ver; s.async = false; if (cb) s.onload = cb; D.body.appendChild(s); };
 MF.v = function (k, b64) { /* 첫 화면 영상 */
   var b = atob(b64), n = b.length, a = new Uint8Array(n); while (n--) a[n] = b.charCodeAt(n);
@@ -60,10 +62,33 @@ var I = MF.ico = {
   bag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14v13H5zM9 8V6a3 3 0 016 0v2"/></svg>',
   find: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>',
   menu: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg>',
+  /* 아래는 한 벌로 그린 아이콘입니다. IC(그림)으로 만듭니다 */
   close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>'
 };
 MF.own = function (f) { return /^(https?:)?\/|\.(jpe?g|png|webp|gif)(\?|$)/i.test(f); }; /* 직접 올린 사진의 주소인지 */
 MF.src = function (f) { return MF.own(f) ? f : base + f + '.webp'; };
+function IC(d) { return '<svg class="mfic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + d + '</svg>'; }
+var IS = MF.icons = {
+  상자: IC('<path d="M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4M12 12v9M7.5 6l9 4"/>'),
+  트럭: IC('<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>'),
+  주문: IC('<path d="M5 3h14v18l-2.3-1.6L14.300 21 12 19.400 9.700 21l-2.400-1.600L5 21zM8.500 8h7M8.500 12h7M8.500 16h4"/>'),
+  적립금: IC('<circle cx="12" cy="12" r="9"/><path d="M7.500 9l2 6.500L12 9l2.500 6.500 2-6.500M6.500 11.500h11"/>'),
+  쿠폰: IC('<path d="M3 6h18v4a2 2 0 000 4v4H3v-4a2 2 0 000-4zM14 6v2.500M14 11v2M14 15.500V18"/>'),
+  주소: IC('<path d="M12 21.500S5 15 5 9.800a7 7 0 0114 0C19 15 12 21.500 12 21.500z"/><circle cx="12" cy="9.800" r="2.500"/>'),
+  찜: IC('<path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0112 6.800a4.600 4.600 0 018.500 2.500c0 6.200-8.500 11.200-8.500 11.200z"/>'),
+  글: IC('<path d="M4 20l1.200-4.800L16.500 3.900l3.600 3.600L8.800 18.800zM14 6.400l3.600 3.600"/>'),
+  공지: IC('<path d="M4 10v4h3l8 5V5l-8 5zM18 9.500a4 4 0 010 5"/><path d="M8 14.500l1.200 5"/>'),
+  문의: IC('<path d="M3 5h18v12h-9l-5 4v-4H3zM8 9.500h8M8 13h5"/>'),
+  물음: IC('<circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.800 2.800 0 115 1.700c-.9 1-2.300 1.400-2.300 2.800M12 17v.1"/>'),
+  후기: IC('<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6L3.400 9.800l6-.8z"/>'),
+  시계: IC('<circle cx="12" cy="12" r="9"/><path d="M12 6.500V12l3.800 2.300"/>'),
+  사람: IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'),
+  나가기: IC('<path d="M14 4H5v16h9M10 12h11M17.500 8.500L21 12l-3.500 3.500"/>'),
+  전화: IC('<path d="M5 3.500h4l1.800 4.800-2.300 1.700a12 12 0 005.500 5.500l1.700-2.300 4.800 1.800v4C20.500 21 3 21 3 5.500c0-1 1-2 2-2z"/>'),
+  교환: IC('<path d="M4 9h14l-3.500-3.500M20 15H6l3.500 3.500"/>'),
+  카드: IC('<path d="M3 6h18v12H3zM3 10h18M6.500 14.500h4"/>')
+};
+MF.pickIcon = function (t) { var m = [[/공지/, '공지'], [/후기|좋아요/, '후기'], [/주문|취소/, '주문'], [/적립|예치/, '적립금'], [/쿠폰/, '쿠폰'], [/주소/, '주소'], [/위시|관심|마음/, '찜'], [/게시|내가 쓴/, '글'], [/최근/, '시계'], [/자주|FAQ/, '물음'], [/문의|상담/, '문의'], [/회원|정보 수정|아이디|비밀번호/, '사람'], [/로그아웃/, '나가기'], [/배송/, '트럭'], [/교환|반품/, '교환'], [/결제/, '카드'], [/이용/, '상자']]; for (var i = 0; i < m.length; i++) if (m[i][0].test(t)) return IS[m[i][1]]; return ''; };
 var img = MF.img = function (f, alt, cls, eager) { return '<img src="' + MF.src(f) + '" alt="' + (alt || '') + '"' + (cls ? ' class="' + cls + '"' : '') + (eager ? '' : ' loading="lazy"') + ' decoding="async">'; };
 /* 민 사진: 아래쪽에 표시가 붙습니다 */
 MF.ai = function (f, alt, cls) { if (/^p-/.test(f)) return '<span class="mf-ph ' + (cls || '') + '">' + img(f, alt) + '</span>'; return '<span class="mf-ai ' + (cls || '') + '">' + img(f, alt) + '</span>'; };
@@ -95,7 +120,7 @@ function header() {
     '<a href="/order/basket.html" class="mfh-b" aria-label="장바구니">' + I.bag + '<span class="mfh-c EC-Layout-Basket-count"></span></a></div>' +
     '<form id="mf-find" class="mfh-f" action="/product/search.html" method="get" role="search" hidden><label for="mf-q">무엇을 찾으세요</label><input id="mf-q" name="keyword" type="search" autocomplete="off" placeholder="유자, 김, 한우"><button type="submit">찾기</button></form>';
   var d = D.createElement('div'); d.id = 'mf-draw'; d.className = 'mfd'; d.hidden = true;
-  d.innerHTML = '<nav aria-label="전체 메뉴">' + li + '</nav><div class="mfd-s"><a href="/myshop/index.html">내 곳간</a><a href="/myshop/order/list.html">주문조회</a><a href="/board/index.html">고객센터</a></div>';
+  d.innerHTML = '<nav aria-label="전체 메뉴">' + li + '</nav><div class="mfd-s"><a href="/myshop/index.html">내 곳간</a><a href="/myshop/order/list.html">주문조회</a><a href="/board/free/list.html?board_no=1">공지사항</a><a href="/board/index.html">고객센터</a></div>';
   D.body.insertBefore(d, D.body.firstChild); D.body.insertBefore(h, D.body.firstChild);
   var mb = h.querySelector('.mfh-m'), sb = h.querySelector('.mfh-s'), f = h.querySelector('.mfh-f');
   function menu(on) { d.hidden = !on; mb.setAttribute('aria-expanded', on); mb.setAttribute('aria-label', on ? '메뉴 닫기' : '메뉴 열기'); mb.innerHTML = on ? I.close : I.menu; H.classList.toggle('mf-lock', on); if (on) find(false); }
@@ -116,7 +141,7 @@ function footer() {
   var f = D.createElement('div'); f.className = 'mff';
   f.innerHTML = '<p class="mff-l">MIN&amp;FARM</p>' + col('먹거리', [['스토어', MF.shop(), ' data-shop'], ['계절 박스', S('box')], ['한우', MF.go('한우')]]) +
     col('이야기', [['농부의 하루', S('day')], ['고흥 칼럼', S('goheung')], ['남열 해변', S('travel')], ['유자청 담그기', S('recipe')]]) +
-    col('민앤팜', [['소개', S('about')], ['내 곳간', '/myshop/index.html'], ['주문조회', '/myshop/order/list.html']]) + (sns.length ? col('밖에서', sns) : '');
+    col('민앤팜', [['소개', S('about')], ['내 곳간', '/myshop/index.html'], ['공지사항', '/board/free/list.html?board_no=1'], ['고객센터', '/board/index.html'], ['주문조회', '/myshop/order/list.html']]) + (sns.length ? col('밖에서', sns) : '');
   var o = first('#footer'); if (o) o.parentNode.insertBefore(f, o); else D.body.appendChild(f);
   var c = D.createElement('p'); c.className = 'mff-c'; c.innerHTML = '모델 민은 AI로 만들었습니다. 손그림은 한국관광공사 사진을 바탕으로 그렸습니다. 원본 사진 ⓒ한국관광콘텐츠랩 (공공누리 제1유형)';
   if (o) o.parentNode.insertBefore(c, o.nextSibling); else D.body.appendChild(c);
@@ -124,6 +149,12 @@ function footer() {
 
 /* ── 쇼핑 화면 ── */
 function before(html, cls) { var c = first('#contents') || first('#container') || D.body, d = D.createElement('div'); d.className = cls; d.innerHTML = html; c.insertBefore(d, c.firstChild); if (cls !== 'mfl') { var t = first('#contents .titleArea'); if (t) t.style.setProperty('display', 'none', 'important'); } return d; }
+/* 민이 나오는 화면 머리: 사진 왼쪽 빈 자리에 제목을 놓습니다. dark는 어두운 사진 */
+function top0(pic, h, p, dark) { return before(MF.ai(pic, '모델 민') + '<div><h1>' + h + '</h1><p>' + p + '</p></div>', 'mfj ' + pic + (dark ? ' d' : '')); }
+/* 아이콘이 붙는 작은 머리 */
+function top1(ic, h, p) { return before('<span>' + IS[ic] + '</span><h1>' + h + '</h1>' + (p ? '<p>' + p + '</p>' : ''), 'mfk mfj1'); }
+/* 비어 있는 목록에 민을 놓습니다 */
+MF.none = function () { all('#contents .ec-base-prdEmpty, #contents .message, #contents .empty').forEach(function (e) { if (e.querySelector('.mf-ai') || !e.textContent.trim() || e.closest('.displaynone') || e.closest('.mfe')) return; e.classList.add('mf-em'); e.insertAdjacentHTML('afterbegin', MF.ai('t-think', '생각하는 모델 민')); }); };
 function title() { var t = first('#contents .titleArea h2, #contents .titleArea h1'); return t && t.textContent.trim(); }
 var PP = P.replace(/^\/shop\d+(?=\/)/, '');
 function on(re) { return re.test(PP); } /* 주소는 꼭 맨 앞부터 맞춥니다: /board/product/list.html 은 상품 목록이 아닙니다 */
@@ -134,7 +165,7 @@ function list() {
   H.classList.add('mf-list');
   var whole = !item && !q && (t === '먹거리' || t.length > 14 || t.length < 2 || /전체|상품\s*목록/.test(t)); /* 전체 화면은 제철 칸으로 시작합니다 */
   var L0 = before((whole ? '' : '<div class="mfl-h">' + img(X ? (X.cut || X.f ? 'x-' + X.i : MF.face(item)) : 'hero-field', X ? item : '안개 낀 유자밭의 아침', '', 1) + '<div><h1>' + (item || (t === '먹거리' || t.length > 14 || t.length < 2 ? '고흥의 먹거리' : t)) + '</h1><p>' + (X ? X.s : '농부가 직접 고른 것만 보냅니다.') + '</p></div></div>') +
-    '<nav class="mfl-n" aria-label="먹거리 종류"><a href="' + MF.shop() + '" data-shop>전체</a>' + MF.order().map(function (k) { return '<a href="' + MF.go(k) + '"' + (item === k ? ' aria-current="page"' : '') + '>' + k + '</a>'; }).join('') + '</nav>', 'mfl');
+    '<nav class="mfl-n" aria-label="먹거리 종류"><a href="' + MF.shop() + '" data-shop' + (whole ? ' aria-current="page"' : '') + '>' + img('i-all', '') + '<span>전체</span></a>' + MF.order().map(function (k) { return '<a href="' + MF.go(k) + '"' + (item === k ? ' aria-current="page"' : '') + '>' + MF.thumb(k) + '<span>' + k + '</span></a>'; }).join('') + '</nav>', 'mfl');
   if (whole) L0.insertBefore(MF.season(), L0.firstChild);
   MF.empty = function () { /* 진열한 상품이 아직 없을 때 */
     if (all('#contents .prdList > li').length) return;
@@ -257,8 +288,8 @@ function help() {
   var f = first('#footer'), tel = ((f ? f.textContent : '').match(/0\d{1,2}-\d{3,4}-\d{4}/) || [''])[0], url = {};
   all('.boardMain .board, .boardMain [class*="xans-board"]').forEach(function (b) { var h = b.querySelector('h3'), a = b.querySelector('a[href*="list.html"]'), t = h ? h.textContent.trim() : ''; if (!t) return; if (a) url[t] = a.getAttribute('href'); if (!b.querySelector('tbody a')) b.classList.add('mf-off'); all('td', b).forEach(function (d) { var m = d.textContent.trim().match(/^(\d{4})-(\d\d)-(\d\d) \d\d:\d\d(:\d\d)?$/); if (m) d.textContent = m[1] + '.' + m[2] + '.' + m[3]; }); });
   var g = function (re) { return Object.keys(url).filter(function (k) { return re.test(k); }).map(function (k) { return url[k]; })[0]; };
-  var li = [['주문한 것이 어디쯤인가요', '주문조회', '/myshop/order/list.html'], ['상품이 궁금해요', '상품 문의', g(/Q&A|문의/)], ['자주 묻는 것부터 볼게요', '자주 묻는 것', g(/FAQ|이용안내/)], ['주문과 배송은 어떻게 하나요', '이용안내', '/shopinfo/guide.html']].filter(function (x) { return x[2]; });
-  before('<div class="mfg"><div><h1>무엇을<br>도와드릴까요</h1><p>글로 남기셔도 되고, 전화로 바로 물어보셔도 됩니다.</p>' + (tel ? '<a class="mf-btn k" href="tel:' + tel + '">' + tel + '</a>' : '') + '</div>' + MF.ai('t-ok', '엄지를 든 모델 민') + '</div><nav class="mfg-n" aria-label="도움말">' + li.map(function (x) { return '<a href="' + x[2] + '"><span>' + x[0] + '</span><b>' + x[1] + I.arrow + '</b></a>'; }).join('') + '</nav>', 'mfk0');
+  var li = [['새 소식이 있나요', '공지사항', g(/공지/)], ['드셔 보신 이야기', '상품 후기', '/board/product/list.html?board_no=4'], ['주문한 것이 어디쯤인가요', '주문조회', '/myshop/order/list.html'], ['상품이 궁금해요', '상품 문의', g(/Q&A|문의/)], ['자주 묻는 것부터 볼게요', '자주 묻는 것', g(/FAQ|이용안내/)], ['주문과 배송은 어떻게 하나요', '이용안내', '/shopinfo/guide.html']].filter(function (x) { return x[2]; });
+  before('<div class="mfg"><div><h1>무엇을<br>도와드릴까요</h1><p>글로 남기셔도 되고, 전화로 바로 물어보셔도 됩니다.</p>' + (tel ? '<a class="mf-btn k" href="tel:' + tel + '">' + tel + '</a>' : '') + '</div>' + MF.ai('t-ok', '엄지를 든 모델 민') + '</div><nav class="mfg-n" aria-label="도움말">' + li.map(function (x) { return '<a href="' + x[2] + '">' + MF.pickIcon(x[1]) + '<span>' + x[0] + '</span><b>' + x[1] + I.arrow + '</b></a>'; }).join('') + '</nav>', 'mfk0');
 }
 /* 목록의 날짜는 하루까지만 */
 function days() { all('#contents .ec-base-table td').forEach(function (d) { if (d.children.length) return; var m = d.textContent.trim().match(/^(\d{4})-(\d\d)-(\d\d) \d\d:\d\d(:\d\d)?$/); if (m) d.textContent = m[1] + '.' + m[2] + '.' + m[3]; }); }
@@ -312,22 +343,34 @@ MF.items = {
   석류: { i: 'pome', say: '알을 떼어 그냥 드시거나 즙을 냅니다. 새콤한 맛이 먼저 오고 단맛이 뒤에 남습니다.', eatT: '알 꺼내 먹는 법', big: 'c-pome', f: 1, pics: ['f-pome', 'x-pome', 'c-pome', 'g-pome', 'b-autumn'], me: 'c-pome', scene: 'branch', h: '다 익으면<br>저절로 벌어집니다', s: '가을 햇볕을 다 먹고 나서야 속을 보여 줍니다.', tip: ['뒤집어서 두드리세요', '반으로 갈라 뒤집어 들고 숟가락으로 두드리면 알이 톡톡 떨어집니다.'],
     w: { q: '손 안 물들이고 까는 법', n: 1, t: [['꼭지 도려내기', '왕관처럼 생긴 쪽을 뚜껑 따듯 얕게 잘라 냅니다. 깊이 넣으면 알이 터집니다.', 'p1'], ['골 따라 칼집', '속에 보이는 흰 막을 따라 껍질에만 칼집을 냅니다.', 'p2'], ['꽃처럼 벌리기', '두 손으로 천천히 벌리면 칸칸이 갈라집니다. 물 담은 그릇 안에서 하면 튀지 않아요.', 'p3'], ['알 털어 내기', '뒤집어 껍질을 톡톡 두드리면 알이 떨어집니다. 흰 막은 물에 뜨니 걷어 내세요.', 'p4']] },
     know: [['고르기', '묵직하고 껍질이 팽팽한 것이 즙이 많습니다.'], ['보관', '통째로는 서늘한 곳이나 냉장고에, 알은 떼어 얼려도 좋습니다.']] },
-  찹쌀: { i: 'rice', say: '찰기가 많은 쌀입니다. 찰밥, 떡, 죽에 쓰고 평소 밥에 조금 섞어도 좋습니다.', big: 'p-rice', f: 1, pics: ['f-rice', 'x-rice', 'g-rice', 'b-autumn'], me: 'p-rice', scene: 'field', wide: 1, h: '한 솥 가득<br>찰진 가을', s: '밥에 한 줌만 섞어도 달라집니다.', tip: ['물은 적게 잡으세요', '찹쌀은 미리 불리고, 멥쌀밥보다 물을 적게 잡으면 질지 않습니다.'],
+  찹쌀: { i: 'rice', say: '찰기가 많은 쌀입니다. 찰밥, 떡, 죽에 쓰고 평소 밥에 조금 섞어도 좋습니다.', big: 'p-rice', f: 1, pics: ['f-rice', 'x-rice', 'n-rice', 'g-rice', 'b-autumn'], me: 'p-rice', scene: 'field', wide: 1, h: '한 솥 가득<br>찰진 가을', s: '밥에 한 줌만 섞어도 달라집니다.', tip: ['물은 적게 잡으세요', '찹쌀은 미리 불리고, 멥쌀밥보다 물을 적게 잡으면 질지 않습니다.'],
     w: { q: '무엇을 해 드실래요', t: [['찰밥', '찹쌀은 미리 불리고 팥은 따로 삶아 둡니다. 멥쌀밥보다 물을 적게 잡으세요. 팥 삶은 물로 지으면 색이 곱습니다.', 'd1'], ['인절미', '불린 찹쌀을 푹 쪄서 뜨거울 때 찧습니다. 손에 소금물을 묻히면 덜 붙어요. 콩고물은 먹기 직전에 묻힙니다.', 'd2'], ['약밥', '찐 찹쌀에 간장, 흑설탕, 참기름을 버무리고 밤과 대추를 넣어 한 번 더 찝니다. 식으면 네모나게 썹니다.', 'd3'], ['찹쌀죽', '불린 찹쌀을 거칠게 갈아 약한 불에서 천천히 저어 줍니다.', 'd4']] },
     know: [['보관', '밀폐 용기에 담아 서늘한 곳이나 냉장고에 둡니다.']] },
-  김: { i: 'gim', say: '구워서 밥을 싸 먹고, 국에 넣거나 무쳐 먹기도 합니다.', eat: [['굽기', '마른 팬을 약한 불에 달궈 한 장씩 앞뒤로 살짝 굽습니다. 초록빛이 돌면 됩니다.', 'e-gim1'], ['싸 먹기', '구운 김에 따뜻한 밥을 얹고 간장을 조금 찍습니다.', 'e-gim2'], ['김국', '맑은 국물이 끓으면 구운 김을 부수어 넣고 달걀을 풀어 줍니다.', 'e-gim3']], big: 'c-gim', f: 1, pics: ['f-gim', 'x-gim', 'c-gim', 'g-gim', 'd-sea'], me: 'c-gim', scene: 'racks', wide: 1, h: '바다를<br>한 장씩', s: '한 톳은 백 장입니다.', tip: ['마른 김은 냉동실로', '봉지를 꼭 닫아 얼려 두세요. 쉽게 눅눅해지지 않고, 꺼내서 바로 구우면 됩니다.'],
+  김: { i: 'gim', say: '구워서 밥을 싸 먹고, 국에 넣거나 무쳐 먹기도 합니다.', eat: [['굽기', '마른 팬을 약한 불에 달궈 한 장씩 앞뒤로 살짝 굽습니다. 초록빛이 돌면 됩니다.', 'e-gim1'], ['싸 먹기', '구운 김에 따뜻한 밥을 얹고 간장을 조금 찍습니다.', 'e-gim2'], ['김국', '맑은 국물이 끓으면 구운 김을 부수어 넣고 달걀을 풀어 줍니다.', 'e-gim3']], big: 'c-gim', f: 1, pics: ['f-gim', 'x-gim', 'c-gim', 'g-gim', 'n-gim', 'd-sea'], me: 'c-gim', scene: 'racks', wide: 1, h: '바다를<br>한 장씩', s: '한 톳은 백 장입니다.', tip: ['마른 김은 냉동실로', '봉지를 꼭 닫아 얼려 두세요. 쉽게 눅눅해지지 않고, 꺼내서 바로 구우면 됩니다.'],
     w: { q: '하루에 몇 장씩 드세요', r: [1, 20, 6], f: function (v) { return '하루 <b>' + v + '장</b>이면 한 톳으로 <b>' + Math.floor(100 / v) + '일</b>'; } },
     know: [['보관', '습기를 피해 밀봉하고, 오래 두려면 냉동실에 넣습니다.'], ['눅눅해지면', '마른 팬이나 약한 불에 살짝 구우면 다시 바삭해집니다.']] },
   미역: { i: 'miyeok', say: '말린 미역은 물에 불리면 크게 늘어납니다. 국, 무침, 냉국에 두루 씁니다.', eat: [['미역국', '불린 미역을 참기름에 볶다가 한우 양지와 물을 넣고 오래 끓입니다. 간은 국간장으로 마지막에 합니다.', 'e-miyeok1'], ['초무침', '불린 미역을 살짝 데쳐 찬물에 헹구고, 오이와 함께 식초와 설탕으로 무칩니다.', 'e-miyeok2'], ['냉국', '찬물에 식초와 국간장으로 간하고, 데친 미역과 오이를 넣어 얼음을 띄웁니다.', 'e-miyeok3']], big: 'p-miyeok', f: 1, pics: ['f-miyeok', 'x-miyeok', 'p-miyeok', 'g-miyeok'], me: 'p-miyeok', scene: 'sea', h: '줄에 매달려<br>자란 것', s: '바닷속으로 자라서, 국그릇에서 다시 펴집니다.', tip: ['적다 싶게 불리세요', '물을 먹으면 열 배 안팎으로 늘어납니다. 양을 적게 잡고 시작하세요.'],
     w: { q: '몇 분이 드세요', r: [1, 8, 4], f: function (v) { return '<b>' + v + '명</b>이면 마른 미역 <b>' + v * 5 + 'g</b>쯤 불리세요'; } },
     know: [['불리기', '찬물에 담가 부드러워지면 여러 번 헹굽니다.'], ['보관', '마른 상태로 밀봉해 서늘하고 어두운 곳에 둡니다.'], ['어울리는 것', '한우 양지를 넣고 오래 끓이면 국물이 깊어집니다.']] },
-  한우: { i: 'beef', say: '부위마다 굽는 법과 맛이 다릅니다. 무엇을 해 드실지 먼저 정하고 고르시면 쉽습니다.', eatT: '부위마다 먹는 법', big: 'hanwoo', f: 1, pics: ['f-beef', 'x-beef', 'hanwoo', 'g-beef', 'd-barn'], me: 'hanwoo', scene: 'i-beef', h: '어느 부위로<br>드릴까요', s: '받은 날 드시는 게 가장 좋습니다.', tip: ['굽기 전에 물기부터', '키친타월로 겉의 물기를 닦고 구우세요. 겉이 노릇하게 잘 구워집니다.'],
+  한우: { i: 'beef', say: '부위마다 굽는 법과 맛이 다릅니다. 무엇을 해 드실지 먼저 정하고 고르시면 쉽습니다.', eatT: '부위마다 먹는 법', big: 'hanwoo', f: 1, pics: ['f-beef', 'x-beef', 'hanwoo', 'g-beef', 'r-beef', 'd-barn'], me: 'hanwoo', scene: 'i-beef', h: '어느 부위로<br>드릴까요', s: '받은 날 드시는 게 가장 좋습니다.', tip: ['굽기 전에 물기부터', '키친타월로 겉의 물기를 닦고 구우세요. 겉이 노릇하게 잘 구워집니다.'],
     w: { q: '부위마다 이렇게 드세요', t: [['등심', '기름과 살이 고르게 섞여 굽는 향이 진합니다. 소금만으로 충분합니다.', 'e-beef1'], ['채끝', '결이 곧고 두툼하게 썰기 좋아 스테이크로 즐겨 드십니다.', 'e-beef2'], ['안심', '기름이 적고 부드럽습니다. 아이나 어르신 상에 어울립니다.', 'e-beef3'], ['양지', '오래 끓일수록 국물이 깊어집니다. 미역국에 넣어 보세요.', 'e-beef4'], ['불고기', '얇게 썰어 볶음이나 전골로 드세요. 양념은 재우기 직전에 하는 편이 좋습니다.', 'e-beef5']] },
     know: [['보관', '받으면 바로 냉장하고, 며칠 안에 못 드시면 한 번 먹을 만큼 나눠 얼립니다.'], ['녹일 때', '냉장고에서 천천히 녹이세요. 실온에 오래 두지 않습니다.']] }
 };
 /* 기본 디자인의 영어 단추를 우리말로 */
 var KO = { 'BUY IT NOW': '바로 구매', CART: '장바구니', 'WISH LIST': '관심상품', 'SOLD OUT': '품절', 'TOTAL': '합계', '(QUANTITY)': '(수량)', REVIEW: '상품후기', 'Q&A': '상품문의', LIST: '목록', WRITE: '쓰기', 'PAYMENT INFO': '결제 안내', 'DELIVERY INFO': '배송 안내', 'EXCHANGE INFO': '교환 및 반품 안내', 'SERVICE INFO': '서비스 문의', EVENT: '이벤트', 'REGULAR DELIVERY': '정기배송' };
 function ko() { var c = first('#contents'); if (!c || first('#mf-home')) return; var w = D.createTreeWalker(c, 4), n; while ((n = w.nextNode())) { var t = n.nodeValue.trim(); if (KO[t] && !/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName)) n.nodeValue = n.nodeValue.replace(t, KO[t]); } }
+function board0() { /* 게시판 번호: 1 공지, 3 자주 묻는 것, 4 후기, 6 문의 */
+  var no = (location.search.match(/[?&]board_no=(\d+)/) || P.match(/^\/article\/[^\/]+\/(\d+)\//) || [])[1], t = title() || '';
+  if (!no) no = /공지/.test(t) ? '1' : /자주|FAQ/i.test(t) ? '3' : /후기|REVIEW/i.test(t) ? '4' : /문의|Q&A/i.test(t) ? '6' : '';
+  if (on(/write|modify|reply/)) return top0('w-faq', no === '4' ? '이야기를<br>들려주세요' : '편하게<br>적어 주세요', no === '4' ? '좋았던 점도, 아쉬웠던 점도 다 읽습니다.' : '짧게 적으셔도 됩니다. 농부가 직접 읽습니다.');
+  if (on(/list\.html/)) {
+    if (no === '1') return top0('w-notice', '알려<br>드립니다', '쉬는 날과 배송, 새로 나온 것을 여기에 적습니다.');
+    if (no === '3') return top0('w-faq', '자주<br>묻는 것', '많이 물어보신 것부터 모았습니다.');
+    if (no === '4') return top0('w-review', '드셔 보신<br>이야기', '좋았던 점도, 아쉬웠던 점도 다 읽습니다.', 1);
+    if (no === '6') return top0('w-qna', '무엇이<br>궁금하세요', '농부가 직접 답해 드립니다.');
+  }
+  if (no === '1') { var b = all('#contents .boardRead, #contents .xans-board-read, #contents form').pop(); if (b) b.insertAdjacentHTML('afterend', '<div class="mfj2">' + MF.ai('t-ok', '모델 민') + '<p><b>민앤팜 드림</b>더 궁금한 것은 문의에 남겨 주세요.</p><a class="mf-btn" href="/board/product/list.html?board_no=6">문의하기' + I.arrow + '</a></div>'); }
+}
 function deco() {
   if (on(/^\/product\/(list|search)\.html/) || on(/^\/category\//) || on(/^\/product\/list/)) return list();
   if (on(/^\/product\/detail\.html/) || on(/^\/product\/[^\/]+\/\d+/)) return detail();
@@ -337,14 +380,21 @@ function deco() {
   if (on(/^\/member\/login\.html/)) { var h = new Date().getHours(); H.classList.add('mf-door'); return before(img('gate', '유자나무가 있는 시골집 대문') + '<h1>들어오세요</h1><p>' + (h < 5 ? '늦은 밤이네요. 편히 보고 가세요.' : h < 11 ? '아침부터 반갑습니다. 차 한 잔 하고 가세요.' : h < 17 ? '마침 쉬는 참이었어요.' : h < 21 ? '저녁은 드셨어요? 잠깐 앉았다 가세요.' : '하루 고생하셨어요. 불 켜 뒀습니다.') + '</p>', 'mfs'); }
   if (on(/^\/member\/(join|agreement|check)\.html/)) { H.classList.add('mf-door'); return before(img('write', '마루에 앉아 공책에 글을 쓰는 민') + '<h1>첫인사를 나눌까요</h1>', 'mfs'); }
   if (on(/^\/member\/(mall_agreement|privacy)\.html/)) { H.classList.add('mf-doc'); return; }
-  if (on(/^\/member\//)) { H.classList.add('mf-door'); return; }
+  if (on(/^\/member\/join_result\.html/)) { H.classList.add('mf-door'); return top0('w-about', '반갑습니다', '이제 한 식구입니다. 천천히 둘러보세요.'); }
+  if (on(/^\/member\//)) { H.classList.add('mf-door'); if (on(/find|passwd/)) { var tt = title() || '아이디 찾기'; return top1('사람', tt, '가입하실 때 적으신 것으로 찾아 드립니다.'); } return; }
   if (on(/^\/board\/|^\/article\/|^\/myshop\//)) days();
-  if (on(/^\/(board|article)\//)) { H.classList.add('mf-board'); return; }
+  if (on(/^\/(board|article)\//)) { H.classList.add('mf-board'); return board0(); }
   if (on(/^\/myshop\//)) H.classList.add('mf-my');
-  if (on(/^\/shopinfo\//)) { H.classList.add('mf-doc'); all('#contents .ec-base-fold').forEach(function (f, i) { var c = f.querySelector('.contents'); if (c && !c.textContent.replace(/배송\s*(방법|지역|비용|기간|안내)\s*:/g, '').trim() && !c.querySelector('img')) f.style.display = 'none'; else if (i) f.classList.remove('selected'); }); all('#contents .ec-base-table tr').forEach(function (r) { var d = r.querySelector('td'); if (d && !d.textContent.trim()) r.style.display = 'none'; }); all('#contents .info').forEach(function (d) { var t = d.previousElementSibling; if (!d.textContent.trim() && !d.querySelector('img')) { d.style.display = 'none'; if (t && t.classList.contains('titleArea')) t.style.setProperty('display', 'none', 'important'); } }); return; }
-  if (on(/^\/myshop\/index\.html/) || PP === '/myshop/') return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>내 곳간</h1><p>받으신 것과 오고 있는 것이 여기 모입니다.</p>', 'mfk');
+  if (on(/^\/shopinfo\/guide/)) top0('w-guide', '이렇게 보내<br>드립니다', '주문과 배송, 교환을 한곳에 적었습니다.');
+  if (on(/^\/shopinfo\/company/)) top0('w-about', '민앤팜<br>입니다', '고흥에서 기르고, 고흥에서 보냅니다.');
+  if (on(/^\/shopinfo\//)) { H.classList.add('mf-doc'); all('#contents .ec-base-fold h2, #contents .ec-base-fold h3').forEach(function (h) { var c = MF.pickIcon(h.textContent); if (c && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', c); }); all('#contents .ec-base-fold').forEach(function (f, i) { var c = f.querySelector('.contents'); if (c && !c.textContent.replace(/배송\s*(방법|지역|비용|기간|안내)\s*:/g, '').trim() && !c.querySelector('img')) f.style.display = 'none'; else if (i) f.classList.remove('selected'); }); all('#contents .ec-base-table tr').forEach(function (r) { var d = r.querySelector('td'); if (d && !d.textContent.trim()) r.style.display = 'none'; }); all('#contents .info').forEach(function (d) { var t = d.previousElementSibling; if (!d.textContent.trim() && !d.querySelector('img')) { d.style.display = 'none'; if (t && t.classList.contains('titleArea')) t.style.setProperty('display', 'none', 'important'); } }); return; }
+  if (on(/^\/myshop\/index\.html/) || PP === '/myshop/') return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>내 곳간</h1><p>받으신 것과 오고 있는 것이 여기 모입니다.</p>', 'mfk'), myIcons();
   if (on(/^\/myshop\/order\/list\.html/)) return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>오고 있는 상자</h1><p>주문하신 것이 어디쯤인지 보여 드립니다.</p>', 'mfk');
+  var M = [[/order\/detail/, '주문', '주문하신 내용', ''], [/mileage/, '적립금', '적립금', '모인 것과 쓰신 것을 보여 드립니다.'], [/coupon/, '쿠폰', '쿠폰', '받으신 쿠폰이 여기 모입니다.'], [/addr/, '주소', '받으실 곳', '자주 보내시는 주소를 적어 두세요.'], [/wish/, '찜', '마음에 둔 것', '담아 두신 것을 잊지 않고 있습니다.'], [/likeit/, '후기', '좋아하신 것', ''], [/board_list/, '글', '내가 쓴 글', '남겨 주신 글과 답을 모았습니다.'], [/deposits/, '적립금', '예치금', '']];
+  if (on(/^\/myshop\//)) for (var i = 0; i < M.length; i++) if (on(M[i][0])) return top1(M[i][1], M[i][2], M[i][3]);
+  if (on(/^\/product\/recent_view/)) return top1('시계', '최근에 보신 것', '');
 }
+function myIcons() { all('#contents a').forEach(function (a) { var t = a.textContent.trim(); if (!t || t.length > 14 || a.querySelector('svg, img') || a.children.length > 1 || !a.closest('li') || a.closest('.mfk')) return; var c = MF.pickIcon(t); if (c && a.getBoundingClientRect().width > 200) { a.insertAdjacentHTML('afterbegin', c); a.classList.add('mfic-a'); } }); }
 /* 민앤팜 고치는 곳(id가 mf-edit인 글)을 읽어 위의 기본값을 바꿉니다. 모르는 줄은 그냥 지나가므로 잘못 적어도 화면이 깨지지 않습니다 */
 MF.read = function (text) {
   var esc = function (v) { return v.replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
@@ -404,7 +454,7 @@ function run() {
   all('#footer a').forEach(function (a) { if (a.querySelector('img') && !/ftc|esc|kcp|inicis|toss/i.test(a.href)) a.style.display = 'none'; });
   all('#footer *').forEach(function (x) { if (!x.children.length && x.textContent.trim() === 'SNS') x.style.display = 'none'; });
   all('#wrap button, #wrap a').forEach(function (b) { if (b.textContent.trim() !== '네비게이션') return; var x = b; while (x.parentNode && x.parentNode.id !== 'wrap' && x.parentNode !== D.body) x = x.parentNode; if (!x.querySelector('#contents') && !x.classList.contains('mfh')) x.style.setProperty('display', 'none', 'important'); }); /* 카페24 기본 아래 메뉴 줄 */
-  if (MF.empty) MF.empty();
+  if (MF.empty) MF.empty(); MF.none();
   ko();
   H.classList.add('mf-ok');
 }
