@@ -32,7 +32,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=3';
+var ver = '?v=4';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -44,6 +44,7 @@ css('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardv
 css('https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap');
 if (!D.querySelector('link[href*="mf.css"]')) css(base + 'mf.css' + ver);
 H.style.setProperty('--ai', '"' + SET.모델표시 + '"');
+['truck', 'table', 'write'].forEach(function (x) { H.style.setProperty('--p-' + x, 'url("' + base + x + '.webp")'); });
 MF.js = function (f, cb) { var s = D.createElement('script'); s.src = base + f + ver; s.async = false; if (cb) s.onload = cb; D.body.appendChild(s); };
 MF.v = function (k, b64) { /* 첫 화면 영상 */
   var b = atob(b64), n = b.length, a = new Uint8Array(n); while (n--) a[n] = b.charCodeAt(n);
@@ -149,8 +150,62 @@ MF.goods = function (k) { /* 상품 이야기. 상세 화면과 미리 보기가
 };
 function detail() {
   H.classList.add('mf-detail');
-  var n = first('.infoArea h1, .infoArea h2, .headingArea h1, .headingArea h2'), k = MF.which(n ? n.textContent : D.title); if (!k) return;
-  var s = MF.goods(k), at = first('#prdDetail'), out = at || first('.xans-product-detail') || first('#contents'); if (at) at.insertBefore(s, at.firstChild); else out.appendChild(s);
+  var n = first('.infoArea h1, .infoArea h2, .headingArea h1, .headingArea h2'), k = MF.which(n ? n.textContent : D.title), X = MF.items[k], area = first('.infoArea');
+  if (area) {
+    if (n && X) { var p = D.createElement('p'); p.className = 'mfi-s'; p.textContent = X.s; n.parentNode.appendChild(p); }
+    all('.xans-product-detaildesign tr', area).forEach(function (tr) { /* 가격은 크게, 배송은 한 줄로 */
+      var t = tr.querySelector('th'), v = tr.querySelector('td'); t = t ? t.textContent.replace(/\s/g, '') : ''; v = v ? v.textContent.trim() : '';
+      tr.classList.add(/^할인판매가|^최적할인/.test(t) ? 'mfi-sale' : /^판매가/.test(t) ? 'mfi-price' : /소비자가|정가/.test(t) ? 'mfi-old' : /^상품명|국내.해외/.test(t) || !v ? 'mfi-no' : 'mfi-row');
+    });
+    if (!all('.xans-product-option select, .ec-product-button, .ec-product-radio', area).length) area.classList.add('mfi-1');
+    all('.guideArea .info', area).forEach(function (g) { if (/^\(?최소주문수량\s*1개\s*이상\s*\)?$/.test(g.textContent.trim())) g.style.display = 'none'; });
+    var act = first('.productAction'), bar = first('#orderFixArea');
+    if (act && bar) { if (W.IntersectionObserver) new IntersectionObserver(function (e) { H.classList.toggle('mf-bar', !e[0].isIntersecting); }).observe(act); else H.classList.add('mf-bar'); }
+  }
+  var box = first('.xans-product-additional'), at = first('#prdDetail');
+  if (X) { var s = MF.goods(k); if (at) at.insertBefore(s, at.firstChild); else (first('.xans-product-detail') || first('#contents')).appendChild(s); }
+  if (!box || !at) return;
+  /* 배송·교환 안내: 적어 둔 것만 보이고, 배송만 펼쳐 둡니다 */
+  all('#prdInfo .ec-base-fold').forEach(function (f) {
+    var h = f.querySelector('h2, h3'), c = f.querySelector('.contents'), t = h ? h.textContent.trim() : ''; if (!h || !c) return;
+    all('.delivery li', c).forEach(function (li) { var m = li.textContent.split(':'), v = m.slice(1).join(':').trim(); if (!v) { li.remove(); return; } var ht = li.innerHTML; li.innerHTML = '<b>' + m[0].trim() + '</b><span>' + ht.slice(ht.indexOf(':') + 1) + '</span>'; });
+    if (!c.textContent.trim() && !c.querySelector('img')) { f.style.display = 'none'; return; }
+    h.textContent = KO[t] || t; if (/DELIVERY|배송/.test(t)) f.classList.add('mf-first', 'selected'); else f.classList.remove('selected');
+    h.parentNode.setAttribute('tabindex', '0'); h.parentNode.setAttribute('role', 'button'); h.parentNode.addEventListener('keydown', function (e) { if (e.key === 'Enter') this.click(); });
+  });
+  function board(id, name, go, none, pic) {
+    var b = first(id); if (!b) return 0; var in0 = b.querySelector('.board_title'); if (!in0 || (in0.parentNode.classList.contains('displaynone'))) { b.classList.add('mf-off'); return 0; }
+    var h = in0.querySelector('h2'); if (h) h.textContent = name; all('a', in0).forEach(function (a) { var t = a.textContent.trim(); if (t === 'LIST') a.textContent = '전체 보기'; if (t === 'WRITE') a.textContent = go; });
+    if (!all('tbody tr', b).length) { b.classList.add('mf-none0'); var e = D.createElement('div'); e.className = 'mfe'; e.innerHTML = MF.ai(pic, '모델 민') + '<p>' + none + '</p>'; in0.parentNode.insertBefore(e, in0.nextSibling); }
+    return 1;
+  }
+  var num = function (h) { var a = first('.xans-product-additional a[href="' + h + '"] span'); a = a ? a.textContent.replace(/\D/g, '') : ''; return a && a !== '0' ? ' <i>' + a + '</i>' : ''; };
+  var r = board('#prdReview', '후기', '후기 쓰기', '아직 후기가 없습니다.<br>드셔 보신 이야기를 들려주세요.', 't-ok'), q = board('#prdQnA', '문의', '문의하기', '궁금한 것을 남겨 주시면<br>농부가 답해 드립니다.', 't-think');
+  var info = first('#prdInfo'); if (info) { var h2 = D.createElement('h2'); h2.className = 'mfh2'; h2.textContent = '배송과 교환'; info.insertBefore(h2, info.firstChild); }
+  var tabs = [['prdDetail', X ? '이야기' : '상세'], info && ['prdInfo', '배송·교환'], r && ['prdReview', '후기' + num('#prdReview')], q && ['prdQnA', '문의' + num('#prdQnA')]].filter(Boolean);
+  var nav = D.createElement('nav'); nav.className = 'mfn'; nav.setAttribute('aria-label', '상품 안내'); nav.innerHTML = tabs.map(function (t) { return '<a href="#' + t[0] + '">' + t[1] + '</a>'; }).join('');
+  box.insertBefore(nav, at); H.classList.add('mf-det2');
+  var mark = function () { var y = nav.getBoundingClientRect().bottom + 40, c = tabs[0][0]; tabs.forEach(function (t) { var e = D.getElementById(t[0]); if (e && e.getBoundingClientRect().top <= y) c = t[0]; }); all('a', nav).forEach(function (a) { if (a.hash === '#' + c) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+  mark(); W.addEventListener('scroll', mark, { passive: true });
+  all('.xans-product-relation').forEach(function (x) { if (!x.querySelector('.prdList li img')) x.style.display = 'none'; var t = x.querySelector('.relation_title'); if (t) t.textContent = '같이 담으면 좋은 것'; });
+}
+/* 고객센터 첫 화면 */
+function help() {
+  H.classList.add('mf-help');
+  var f = first('#footer'), tel = ((f ? f.textContent : '').match(/0\d{1,2}-\d{3,4}-\d{4}/) || [''])[0], url = {};
+  all('.boardMain .board, .boardMain [class*="xans-board"]').forEach(function (b) { var h = b.querySelector('h3'), a = b.querySelector('a[href*="list.html"]'), t = h ? h.textContent.trim() : ''; if (!t) return; if (a) url[t] = a.getAttribute('href'); if (!b.querySelector('tbody a')) b.classList.add('mf-off'); all('td', b).forEach(function (d) { var m = d.textContent.trim().match(/^(\d{4})-(\d\d)-(\d\d) \d\d:\d\d(:\d\d)?$/); if (m) d.textContent = m[1] + '.' + m[2] + '.' + m[3]; }); });
+  var g = function (re) { return Object.keys(url).filter(function (k) { return re.test(k); }).map(function (k) { return url[k]; })[0]; };
+  var li = [['주문한 것이 어디쯤인가요', '주문조회', '/myshop/order/list.html'], ['상품이 궁금해요', '상품 문의', g(/Q&A|문의/)], ['자주 묻는 것부터 볼게요', '자주 묻는 것', g(/FAQ|이용안내/)], ['주문과 배송은 어떻게 하나요', '이용안내', '/shopinfo/guide.html']].filter(function (x) { return x[2]; });
+  before('<div class="mfg"><div><h1>무엇을<br>도와드릴까요</h1><p>글로 남기셔도 되고, 전화로 바로 물어보셔도 됩니다.</p>' + (tel ? '<a class="mf-btn k" href="tel:' + tel + '">' + tel + '</a>' : '') + '</div>' + MF.ai('t-ok', '엄지를 든 모델 민') + '</div><nav class="mfg-n" aria-label="도움말">' + li.map(function (x) { return '<a href="' + x[2] + '"><span>' + x[0] + '</span><b>' + x[1] + I.arrow + '</b></a>'; }).join('') + '</nav>', 'mfk0');
+}
+/* 목록의 날짜는 하루까지만 */
+function days() { all('#contents .ec-base-table td').forEach(function (d) { if (d.children.length) return; var m = d.textContent.trim().match(/^(\d{4})-(\d\d)-(\d\d) \d\d:\d\d(:\d\d)?$/); if (m) d.textContent = m[1] + '.' + m[2] + '.' + m[3]; }); }
+/* 장바구니: 해외배송을 쓰지 않으면 그 칸을 감추고, 비었을 때 고를 것을 보여 줍니다 */
+function cart() {
+  H.classList.add('mf-cart'); before(img('table', '고흥에서 난 것이 놓인 긴 상') + '<h1>상자에 담은 것</h1><p>빠진 것이 없는지 한 번 더 봐 주세요.</p>', 'mfk');
+  var tb = first('.xans-order-tabinfo'); if (tb && all('a', tb).some(function (a) { return /해외배송상품\s*\(0\)/.test(a.textContent); })) tb.classList.add('mf-off');
+  all('.xans-order-basketpackage a').forEach(function (a) { if (/견적서|해외장바구니/.test(a.textContent)) a.classList.add('mf-off'); });
+  if (!all('.xans-order-basketpackage .ec-base-prdInfo').length) { H.classList.add('mf-cart0'); var d = D.createElement('div'); d.className = 'mfl-0'; d.innerHTML = '<h2>아직 비어 있습니다</h2><p>제철에 나는 것부터 천천히 둘러보세요.</p>' + MF.six(); first('#contents').appendChild(d); }
 }
 /* 누르면 바뀌는 그림(tabs)과 계산(calc) */
 MF.widget = function (el, w) {
@@ -211,16 +266,22 @@ MF.items = {
     know: [['보관', '받으면 바로 냉장하고, 며칠 안에 못 드시면 한 번 먹을 만큼 나눠 얼립니다.'], ['녹일 때', '냉장고에서 천천히 녹이세요. 실온에 오래 두지 않습니다.']] }
 };
 /* 기본 디자인의 영어 단추를 우리말로 */
-var KO = { 'BUY IT NOW': '바로 구매', CART: '장바구니', 'WISH LIST': '관심상품', 'SOLD OUT': '품절', 'TOTAL': '합계', '(QUANTITY)': '(수량)', REVIEW: '상품후기', 'Q&A': '상품문의', LIST: '목록', WRITE: '쓰기', 'PAYMENT INFO': '결제 안내', 'DELIVERY INFO': '배송 안내', 'EXCHANGE INFO': '교환 및 반품 안내', 'SERVICE INFO': '서비스 문의' };
+var KO = { 'BUY IT NOW': '바로 구매', CART: '장바구니', 'WISH LIST': '관심상품', 'SOLD OUT': '품절', 'TOTAL': '합계', '(QUANTITY)': '(수량)', REVIEW: '상품후기', 'Q&A': '상품문의', LIST: '목록', WRITE: '쓰기', 'PAYMENT INFO': '결제 안내', 'DELIVERY INFO': '배송 안내', 'EXCHANGE INFO': '교환 및 반품 안내', 'SERVICE INFO': '서비스 문의', EVENT: '이벤트', 'REGULAR DELIVERY': '정기배송' };
 function ko() { var c = first('#contents'); if (!c || first('#mf-home')) return; var w = D.createTreeWalker(c, 4), n; while ((n = w.nextNode())) { var t = n.nodeValue.trim(); if (KO[t] && !/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName)) n.nodeValue = n.nodeValue.replace(t, KO[t]); } }
 function deco() {
   if (on(/\/product\/(list|search)\.html/) || (/^\/category\//.test(P)) || (/^\/product\/list/.test(P))) return list();
   if (on(/\/product\/detail\.html/) || /^\/product\/[^\/]+\/\d+/.test(P)) return detail();
-  if (on(/\/order\/basket\.html/)) { H.classList.add('mf-cart'); return before(img('table', '고흥에서 난 것이 놓인 긴 상') + '<h1>상자에 담은 것</h1><p>빠진 것이 없는지 한 번 더 봐 주세요.</p>', 'mfk'); }
+  if (on(/\/order\/basket\.html/)) return cart();
+  if (on(/^\/board\/(index\.html)?$/)) return help();
   if (on(/\/order\/order_result\.html/)) return before('<div><h1>고맙습니다.<br>이제 밭으로 갑니다.</h1><p>주문하신 것을 고르고 담아 보내 드리겠습니다. 어디쯤 왔는지는 주문조회에서 보실 수 있어요.</p><a class="mf-btn" href="/myshop/order/list.html">상자 어디쯤인지 보기' + I.arrow + '</a></div>' + MF.ai('thanks', '상자를 안고 웃는 모델 민'), 'mfo');
   if (on(/\/member\/login\.html/)) { var h = new Date().getHours(); H.classList.add('mf-door'); return before(img('gate', '유자나무가 있는 시골집 대문') + '<h1>들어오세요</h1><p>' + (h < 5 ? '늦은 밤이네요. 편히 보고 가세요.' : h < 11 ? '아침부터 반갑습니다. 차 한 잔 하고 가세요.' : h < 17 ? '마침 쉬는 참이었어요.' : h < 21 ? '저녁은 드셨어요? 잠깐 앉았다 가세요.' : '하루 고생하셨어요. 불 켜 뒀습니다.') + '</p>', 'mfs'); }
   if (on(/\/member\/(join|agreement|check)\.html/)) { H.classList.add('mf-door'); return before(img('write', '마루에 앉아 공책에 글을 쓰는 민') + '<h1>첫인사를 나눌까요</h1>', 'mfs'); }
+  if (on(/\/member\/(mall_agreement|privacy)\.html/)) { H.classList.add('mf-doc'); return; }
   if (on(/\/member\//)) { H.classList.add('mf-door'); return; }
+  if (on(/^\/board\/|^\/article\/|^\/myshop\//)) days();
+  if (on(/^\/(board|article)\//)) { H.classList.add('mf-board'); return; }
+  if (on(/^\/myshop\//)) H.classList.add('mf-my');
+  if (on(/\/shopinfo\//)) { H.classList.add('mf-doc'); all('#contents .ec-base-fold').forEach(function (f, i) { var c = f.querySelector('.contents'); if (c && !c.textContent.replace(/배송\s*(방법|지역|비용|기간|안내)\s*:/g, '').trim() && !c.querySelector('img')) f.style.display = 'none'; else if (i) f.classList.remove('selected'); }); all('#contents .ec-base-table tr').forEach(function (r) { var d = r.querySelector('td'); if (d && !d.textContent.trim()) r.style.display = 'none'; }); return; }
   if (on(/\/myshop\/index\.html/) || P === '/myshop/') return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>내 곳간</h1><p>받으신 것과 오고 있는 것이 여기 모입니다.</p>', 'mfk');
   if (on(/\/myshop\/order\/list\.html/)) return before(img('truck', '상자를 가득 실은 파란 트럭') + '<h1>오고 있는 상자</h1><p>주문하신 것이 어디쯤인지 보여 드립니다.</p>', 'mfk');
 }
