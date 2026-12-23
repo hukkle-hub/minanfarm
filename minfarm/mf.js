@@ -32,7 +32,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=2';
+var ver = '?v=3';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -131,7 +131,7 @@ function list() {
     '<nav class="mfl-n" aria-label="먹거리 종류"><a href="' + MF.shop() + '" data-shop>전체</a>' + Object.keys(MF.items).map(function (k) { return '<a href="' + MF.go(k) + '"' + (item === k ? ' aria-current="page"' : '') + '>' + k + '</a>'; }).join('') + '</nav>', 'mfl');
   MF.empty = function () { /* 진열한 상품이 아직 없을 때 */
     if (all('#contents .prdList > li').length) return;
-    H.classList.add('mf-none'); var d = D.createElement('div'); d.className = 'mfl-0';
+    if (item || !q) H.classList.add('mf-none'); var d = D.createElement('div'); d.className = 'mfl-0';
     d.innerHTML = '<h2>' + (item ? item + ', 준비하고 있습니다' : '곧 만나실 것') + '</h2>' + (X && X.cut ? '<p><a class="mf-btn k" href="' + S('item&k=' + X.i) + '">' + item + ' 미리 보기' + I.arrow + '</a></p>' : '') + MF.six(item); first('#contents').appendChild(d);
   };
 }
@@ -240,6 +240,7 @@ function run() {
   all('#footer li').forEach(function (li) { if (/0000-000-0000/.test(li.textContent)) { var b = li; while (b.parentNode.id !== 'footer' && !/고객센터|기본정보/.test(b.parentNode.textContent)) b = b.parentNode; b.style.display = 'none'; } }); /* 아직 넣지 않은 계좌 칸 */
   all('#footer a').forEach(function (a) { if (a.querySelector('img') && !/ftc|esc|kcp|inicis|toss/i.test(a.href)) a.style.display = 'none'; });
   all('#footer *').forEach(function (x) { if (!x.children.length && x.textContent.trim() === 'SNS') x.style.display = 'none'; });
+  all('#wrap button, #wrap a').forEach(function (b) { if (b.textContent.trim() !== '네비게이션') return; var x = b; while (x.parentNode && x.parentNode.id !== 'wrap' && x.parentNode !== D.body) x = x.parentNode; if (!x.querySelector('#contents') && !x.classList.contains('mfh')) x.style.setProperty('display', 'none', 'important'); }); /* 카페24 기본 아래 메뉴 줄 */
   if (MF.empty) MF.empty();
   ko();
   H.classList.add('mf-ok');
