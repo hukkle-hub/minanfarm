@@ -377,3 +377,4 @@ html.mf-shop #contents .mf-em:before{display:none!important}html.mf-shop #conten
 html.mf-shop.mf-door .joinComplete .member_icon{display:none!important}
 @media(min-width:900px){html.mf-shop.mf-doc #contents>.mfj{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important}html.mf-doc :is(#contents,#container,#wrap){overflow:visible!important}}
 html.mf-shop.mf-my #contents input:is([type=text],:not([type])){box-sizing:border-box!important;max-width:100%!important}@media(max-width:899px){html.mf-shop.mf-my #contents .ec-base-box input[type=text]{margin:0 0 10px!important}}
+html.mf-shop.mf-my #contents .couponSerial fieldset{min-width:0!important;width:100%!important;box-sizing:border-box}@media(max-width:899px){html.mf-shop.mf-my #contents .couponSerial fieldset :is(a,button){margin-top:10px!important}}
