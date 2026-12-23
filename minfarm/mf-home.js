@@ -17,6 +17,14 @@ if (v) {
 }
 MF.js('mf-film.js');
 
+/* 이웃 농가와 숨은 명소: 가장 위에 적은 이야기 하나씩. 아직 없으면 칸 소개가 나옵니다 */
+var tale = D.createElement('section'); tale.id = 'mf-tale'; tale.className = 'mfgt h';
+tale.innerHTML = '<header><h2>고흥을 보다</h2><a class="mf-btn" href="' + MF.story('goheung') + '">이야기 모두 보기' + I.arrow + '</a></header><div>' + ['이웃 농가', '숨은 명소'].map(function (k) {
+  var t = MF.tales.filter(function (x) { return x.kind === k; })[0], x = MF.kinds[k];
+  return '<a href="' + (t ? MF.tale(t) : MF.kind(k)) + '">' + MF.pic(t ? t.cover : x[1], t ? t.name : '') + '<div><i>' + (t ? k + (t.at ? ' · ' + t.at : '') : '준비하고 있어요') + '</i><h3>' + (t ? t.h : k) + '</h3><p>' + (t ? t.s : x[2]) + '</p></div></a>';
+}).join('') + '</div>';
+$('#mf-film').parentNode.insertBefore(tale, $('#mf-film').nextSibling);
+
 /* 세 칸 메뉴 */
 var tabs = all('#mf-tabs [role=tab]');
 function pick(i, focus) { tabs.forEach(function (t, k) { var on = k === i; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; D.getElementById(t.getAttribute('aria-controls')).hidden = !on; }); if (focus) tabs[i].focus(); }

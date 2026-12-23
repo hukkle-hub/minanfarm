@@ -62,7 +62,7 @@ box: ['계절 박스', function () {
   var set = function (i) { press('.mfb-n button', i); $('.mfb-v').innerHTML = ai(B[i][1], B[i][0] + ' 상자와 모델 민'); $('.mfb-i').innerHTML = '<b>' + B[i][0] + ' 상자</b>' + B[i][2]; }; all('.mfb-n button').forEach(function (b, i) { b.onclick = function () { set(i); }; }); set(now);
 }],
 about: ['민앤팜 소개', function () {
-  el.innerHTML = '<section class="mfa"><h1>이력서</h1><dl><div><dt>이름</dt><dd>민앤팜 (MIN&amp;FARM)</dd></div><div><dt>쓰는 사람</dt><dd>허클</dd></div><div><dt>사는 곳</dt><dd>고흥 · 보성</dd></div><div><dt>준비하는 것</dt><dd>유자, 석류, 마늘, 찹쌀, 김, 미역, 한우</dd></div><div><dt>잘하는 것</dt><dd>나쁜 해에는 나쁘다고 적어요.</dd></div><div><dt>못하는 것</dt><dd>글씨요. 악필이라 손편지는 못 넣어요.</dd></div><div><dt>하고 싶은 것</dt><dd>아는 농가와 숨은 명소 소개하기</dd></div></dl>' +
+  el.innerHTML = '<section class="mfa"><h1>이력서</h1><dl><div><dt>이름</dt><dd>민앤팜 (MIN&amp;FARM)</dd></div><div><dt>쓰는 사람</dt><dd>허클</dd></div><div><dt>사는 곳</dt><dd>고흥 · 보성</dd></div><div><dt>준비하는 것</dt><dd>유자, 석류, 마늘, 찹쌀, 김, 미역</dd></div><div><dt>키우는 것</dt><dd>소도 키워요. 여기서 팔지는 않아요.</dd></div><div><dt>잘하는 것</dt><dd>나쁜 해에는 나쁘다고 적어요.</dd></div><div><dt>못하는 것</dt><dd>글씨요. 악필이라 손편지는 못 넣어요.</dd></div><div><dt>하고 싶은 것</dt><dd>아는 농가와 숨은 명소 소개하기</dd></div></dl>' +
     '<div class="mfa-s"><h2>자기소개</h2><p>고흥에서 농사짓는 작은 집이에요. 고흥을 보여 드리고, 고흥의 맛도 보여 드리고 싶어요.</p><p>때가 되면 거둔 것을 직접 보내 드릴게요. 이웃집 농산물도 함께 올리려고 준비하고 있어요. 누가 길렀는지는 꼭 적어 둘게요.</p><p>농사 이야기, 고흥 이야기도 적어요. 물건보다 이야기를 먼저 읽으셔도 좋아요.</p><p class="mfa-n">민앤팜 허클</p></div></section>' +
     '<section class="mfs-e"><h2>면접은 언제든 환영이에요</h2><div>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡 문의', 'k') : '') + btn(MF.shop(), '먹거리 보기') + '</div></section>';
 }]
@@ -72,6 +72,38 @@ P.item = ['미리 보기', function () { /* 아직 팔지 않는 상품의 상�
   P.item[0] = k; D.title = k + ' | 민앤팜';
   el.innerHTML = '<div class="mfz"><div class="mfz-b"><div class="mfz-i"><h1>' + k + '</h1>' + (MF.wait(k) ? X.when ? '<p class="mfz-w">' + X.when + '</p>' : '' : '<p class="mfz-w now">지금 제철</p>') + '<p>' + X.s + '</p><p class="mfz-g">' + SET.준비중 + '</p>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡으로 소식 받기') : '') + ((X.pics || ['f']).every(MF.own) ? '' : '<p class="mfz-n">사진은 AI로 만든 예시입니다. 받으시는 상품과 모양, 크기가 다를 수 있습니다.</p>') + '</div></div></div>';
   var z = el.firstChild; z.insertBefore(MF.gal(MF.shots(k), k), z.firstChild); z.lastChild.appendChild(MF.goods(k));
+}];
+/* 고흥을 보다: 이웃 농가, 숨은 명소, 고흥 칼럼. 이야기는 고치는 곳의 [농가: 이름], [명소: 이름], [칼럼: 이름], [일상: 이름] 에서 옵니다 */
+function card(h, f, i, t, p, name) { return '<a href="' + h + '">' + MF.pic(f, name || '') + '<div><i>' + i + '</i><h2>' + t + '</h2><p>' + p + '</p><b>이야기 보기' + I.arrow + '</b></div></a>'; }
+function cards(k) { return MF.tales.filter(function (t) { return k ? t.kind === k : t.kind !== '일상'; }).map(function (t) { return card(MF.tale(t), t.cover, t.kind + (t.at ? ' · ' + t.at : ''), t.h, t.s, t.name); }).join(''); }
+P.column = P.goheung;
+P.goheung = ['고흥을 보다', function () {
+  var K = ['이웃 농가', '숨은 명소', '고흥 칼럼'], c = (location.search.match(/[?&]c=(\w+)/) || [])[1];
+  var own = card(S('column'), 'd-yuja', '고흥 칼럼', '유자가 익는 계절, 고흥의 겨울', '겨울이 오면 밭 색이 바뀝니다.', '유자를 따는 모델 민') + card(S('travel'), 'film-sand', '고흥 칼럼 · 영남면', '앞을 막는 섬이 없는 바다', '남열해돋이해수욕장', '손으로 그린 남열 해변');
+  el.innerHTML = '<section class="mfgt"><header><h1>고흥을 보다</h1><p>사람을 만나고, 숨은 곳을 걸어요.</p><div class="mfgt-n" role="group" aria-label="이야기 고르기"><button type="button">모두</button>' + K.map(function (k) { return '<button type="button">' + k + '</button>'; }).join('') + '</div></header><div class="mfgt-l"></div></section>';
+  var soon = function (k) { var x = MF.kinds[k]; return '<div class="mfgt-0">' + MF.pic(x[1], '') + '<div><i>' + k + '</i><h2>' + x[3] + '</h2><p>' + x[2] + '</p>' + (SET.블로그 ? btn(SET.블로그, '블로그에서 먼저 보기') : '') + '</div></div>'; };
+  var show = function (i) { press('.mfgt-n button', i); var k = K[i - 1]; $('.mfgt-l').innerHTML = (cards(k) || (i === 1 || i === 2 ? soon(k) : '')) + (i === 0 || i === 3 ? own : ''); };
+  all('.mfgt-n button').forEach(function (b, i) { b.onclick = function () { show(i); if (W.history.replaceState) history.replaceState(null, '', i ? MF.kind(K[i - 1]) : S('goheung')); }; });
+  show(Math.max(0, K.map(function (k) { return MF.kinds[k][0]; }).indexOf(c) + 1));
+}];
+var day0 = P.day[1]; P.day[1] = function () { day0(); var h = cards('일상'); if (h) el.insertAdjacentHTML('beforeend', '<section class="mfgt"><header><h2>일상 기록</h2></header><div class="mfgt-l">' + h + '</div></section>'); };
+P.tale = ['고흥을 보다', function () {
+  var k = ''; try { k = decodeURIComponent((location.search.match(/[?&]k=([^&]*)/) || [])[1] || ''); } catch (e) {}
+  var n = Math.max(0, MF.tales.map(function (t) { return t.name; }).indexOf(k)), t = MF.tales[n]; if (!t) return P.goheung[1]();
+  P.tale[0] = t.h; D.title = t.h + ' | 민앤팜'; var h = '', F = t.flow;
+  for (var i = 0; i < F.length; i++) {
+    var v = F[i][1], cap = function (c) { return c ? '<figcaption>' + c + '</figcaption>' : ''; };
+    if (F[i][0] === '글') h += '<p>' + v.join(' | ') + '</p>';
+    else if (F[i][0] === '영상') h += '<figure class="v"><iframe src="https://www.youtube-nocookie.com/embed/' + v[0].replace(/[^\w-]/g, '') + '" title="' + (v[1] || t.h) + '" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen></iframe>' + cap(v[1]) + '</figure>';
+    else if (F[i + 1] && F[i + 1][0] === '사진') { h += '<div class="two">' + [v, F[++i][1]].map(function (x) { return '<figure>' + MF.pic(x[0], x[1] || '') + cap(x[1]) + '</figure>'; }).join('') + '</div>'; }
+    else h += '<figure>' + MF.pic(v[0], v[1] || '') + cap(v[1]) + '</figure>';
+  }
+  var has = t.has.filter(function (x) { return MF.items[x] && !MF.items[x].off; }), rest = MF.tales.slice(n + 1).concat(MF.tales.slice(0, n)).filter(function (x) { return (x.kind === '일상') === (t.kind === '일상'); }), next = rest.filter(function (x) { return x.kind !== t.kind; })[0] || rest[0];
+  el.innerHTML = '<article class="mfgy"><header>' + MF.pic(t.cover, t.name, 1) + '<div><i>' + t.kind + (t.at ? ' · ' + t.at : '') + '</i><h1>' + t.h + '</h1><p>' + t.s + '</p></div></header><div class="mfgy-b' + (h ? '' : ' e') + '">' + h + (/^k-/.test(t.cover) || F.some(function (x) { return /^k-/.test(x[1][0]); }) ? KTO.replace('"mfs-c"', '"mfs-c" style="padding:0 var(--px)!important;max-width:none"') : '') + '</div>' +
+    (has.length ? '<section class="mfs-e"><h2>' + (t.kind === '이웃 농가' ? '이 집에서 나는 것' : t.kind === '숨은 명소' ? '가까이에서 나는 것' : '이야기에 나온 것') + '</h2><div class="mfp-r">' + has.map(function (x) { return '<a href="' + MF.story('item&k=' + MF.items[x].i) + '">' + MF.thumb(x) + x + '</a>'; }).join('') + '</div></section>' : '') +
+    (t.way ? '<section class="mfs-e"><h2>가는 길</h2>' + btn(/^https?:/.test(t.way) ? t.way : 'https://map.kakao.com/link/search/' + encodeURIComponent(t.way), '지도에서 보기') + '</section>' : '') +
+    (t.blog ? '<section class="mfs-e"><h2>블로그에 더 있어요</h2>' + btn(t.blog, '블로그에서 이어 읽기') + '</section>' : '') +
+    (next ? '<a class="mfgy-n" href="' + MF.tale(next) + '">' + MF.pic(next.cover, '') + '<span><i>다음 이야기 · ' + next.kind + '</i><b>' + next.h + '</b></span></a>' : '') + '</article>';
 }];
 var X = P[MF.page] || P.day; D.title = X[0] + ' | 민앤팜'; X[1](); el.style.visibility = 'visible'; W.scrollTo(0, 0);
 })(window, document);
