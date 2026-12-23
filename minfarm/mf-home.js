@@ -36,7 +36,7 @@ if (ms) {
   ms.onclick = function (e) { var x = e.target.closest('button'); if (x) show(+x.dataset.m); }; show(now);
 }
 all('[data-go]').forEach(function (a) { a.href = MF.go(a.dataset.go); });
-var six = $('#mf-p3 .mfx-f'); if (six) { var sx = D.createElement('div'); sx.className = 'mfx-6'; sx.innerHTML = '<h3>새로 준비하는 것</h3>' + MF.six(); six.parentNode.insertBefore(sx, six.nextSibling); }
+var six = $('#mf-p3 .mfx-f'); if (six) { var sx = D.createElement('div'); sx.className = 'mfx-6'; sx.innerHTML = '<h3>새로 준비하는 것</h3>' + MF.six('', 1); six.parentNode.insertBefore(sx, six.nextSibling); }
 /* 진열한 상품이 없으면 제목까지 숨깁니다 */
 var sale = $('#mf-sale'); if (sale && !sale.querySelector('.prdList li a[href*="product"]')) sale.hidden = true;
 

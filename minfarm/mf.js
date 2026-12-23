@@ -32,7 +32,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=6';
+var ver = '?v=7';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -130,14 +130,18 @@ function list() {
   var t = title() || '먹거리', item = MF.which(q) || MF.which(t), X = MF.items[item];
   H.classList.add('mf-list');
   before('<div class="mfl-h">' + img(X && X.cut ? 'x-' + X.i : 'hero-field', X && X.cut ? '자른 ' + item : '안개 낀 유자밭의 아침', '', 1) + '<div><h1>' + (item || (t === '먹거리' || t.length > 14 || t.length < 2 ? '고흥의 먹거리' : t)) + '</h1><p>' + (X ? X.s : '농부가 직접 고른 것만 보냅니다.') + '</p></div></div>' +
-    '<nav class="mfl-n" aria-label="먹거리 종류"><a href="' + MF.shop() + '" data-shop>전체</a>' + Object.keys(MF.items).map(function (k) { return '<a href="' + MF.go(k) + '"' + (item === k ? ' aria-current="page"' : '') + '>' + k + '</a>'; }).join('') + '</nav>', 'mfl');
+    '<nav class="mfl-n" aria-label="먹거리 종류"><a href="' + MF.shop() + '" data-shop>전체</a>' + MF.order().map(function (k) { return '<a href="' + MF.go(k) + '"' + (item === k ? ' aria-current="page"' : '') + '>' + k + '</a>'; }).join('') + '</nav>', 'mfl');
   MF.empty = function () { /* 진열한 상품이 아직 없을 때 */
     if (all('#contents .prdList > li').length) return;
     H.classList.add('mf-none'); var d = D.createElement('div'); d.className = 'mfl-0';
-    d.innerHTML = '<h2>' + (item ? item + ', 준비하고 있습니다' : q ? '찾으시는 것이 아직 없습니다' : '곧 만나실 것') + '</h2>' + (X && X.cut ? '<p><a class="mf-btn k" href="' + S('item&k=' + X.i) + '">' + item + ' 미리 보기' + I.arrow + '</a></p>' : '') + MF.six(item); first('#contents').appendChild(d);
+    d.innerHTML = '<h2>' + (item ? item + ', 준비하고 있습니다' : q ? '찾으시는 것이 아직 없습니다' : MF.month + '월, 지금 제철부터') + '</h2>' + (X && X.cut ? '<p><a class="mf-btn k" href="' + S('item&k=' + X.i) + '">' + item + ' 미리 보기' + I.arrow + '</a></p>' : '') + MF.six(item); first('#contents').appendChild(d);
   };
 }
-MF.six = function (no) { return '<div class="mfl-6">' + Object.keys(MF.items).filter(function (k) { return MF.items[k].cut && k !== no; }).map(function (k) { var X = MF.items[k]; return '<a href="' + S('item&k=' + X.i) + '"><span class="mf-ph">' + img('f-' + X.i, k) + '</span><h3>' + k + '</h3><p>' + X.when + '</p></a>'; }).join('') + '</div>'; };
+/* 지금 달에 나는 것부터 가까운 순서로. 위쪽 '제철' 표를 따릅니다 */
+MF.month = new Date().getMonth() + 1;
+MF.wait = function (k) { for (var n = 0; n < 12; n++) { var m = (MF.month - 1 + n) % 12 + 1; if ((SET.제철[m] || '').split(',').some(function (t) { return MF.which(t.trim()) === k; })) return n; } return 99; };
+MF.order = function () { return Object.keys(MF.items).map(function (k, i) { return [MF.wait(k), i, k]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (a) { return a[2]; }); };
+MF.six = function (no, cut) { return '<div class="mfl-6">' + MF.order().filter(function (k) { return k !== no && MF.wait(k) < 99 && (!cut || MF.items[k].cut); }).slice(0, 6).map(function (k) { var X = MF.items[k], n = MF.wait(k); return '<a href="' + S('item&k=' + X.i) + '">' + (X.cut ? '<span class="mf-ph">' + img('f-' + X.i, k) + '</span>' : MF.ai(X.me, k)) + '<h3>' + k + '</h3><p' + (n ? '>' + (X.when || (MF.month - 1 + n) % 12 + 1 + '월부터') : ' class="now">지금 제철') + '</p></a>'; }).join('') + '</div>'; };
 MF.goods = function (k) { /* 상품 이야기. 상세 화면과 미리 보기가 같이 씁니다 */
   var X = MF.items[k], s = D.createElement('section'); s.className = 'mfp' + (X.cut ? ' mfq' : ''); s.setAttribute('aria-label', k + ' 이야기');
   s.innerHTML = (X.cut ? '<div class="mfq-h">' + img('x-' + X.i, '자른 ' + k) + '<div><h2>' + X.h + '</h2><p>' + X.s + '</p></div></div><dl class="mfq-s">' + X.fact.map(function (a) { return '<div><dt>' + a[0] + '</dt><dd>' + a[1] + '</dd></div>'; }).join('') + '</dl>'
@@ -146,7 +150,7 @@ MF.goods = function (k) { /* 상품 이야기. 상세 화면과 미리 보기가
     (X.cut ? '<div class="mfq-o">' + img('o-' + X.i, '상자에 담긴 ' + k) + '<div><h3>' + X.box[0] + '</h3><p>' + X.box[1] + '</p></div></div>' : '') +
     '<h3 class="mfp-k">알아 두실 것</h3><dl>' + X.know.map(function (a) { return '<div><dt>' + a[0] + '</dt><dd>' + a[1] + '</dd></div>'; }).join('') + '</dl>' + (X.warn ? '<p class="mfp-x"><strong>꼭 지켜 주세요.</strong> ' + X.warn + '</p>' : '') +
     (X.cut ? '<p class="mfq-n">사진은 AI로 만든 예시입니다. 받으시는 상품과 모양, 크기가 다를 수 있습니다.</p>' : '') +
-    '<h3 class="mfp-k">곳간에 더 있는 것</h3><div class="mfp-r">' + Object.keys(MF.items).filter(function (x) { return x !== k; }).map(function (x) { return '<a href="' + MF.go(x) + '">' + img('i-' + MF.items[x].i, '') + x + '</a>'; }).join('') + '</div>';
+    '<h3 class="mfp-k">곳간에 더 있는 것</h3><div class="mfp-r">' + MF.order().filter(function (x) { return x !== k; }).map(function (x) { return '<a href="' + MF.go(x) + '">' + img('i-' + MF.items[x].i, '') + x + '</a>'; }).join('') + '</div>';
   MF.widget(s.querySelector('.mfp-w'), X.w); return s;
 };
 function detail() {
@@ -203,11 +207,11 @@ function help() {
 function days() { all('#contents .ec-base-table td').forEach(function (d) { if (d.children.length) return; var m = d.textContent.trim().match(/^(\d{4})-(\d\d)-(\d\d) \d\d:\d\d(:\d\d)?$/); if (m) d.textContent = m[1] + '.' + m[2] + '.' + m[3]; }); }
 /* 장바구니: 해외배송을 쓰지 않으면 그 칸을 감추고, 비었을 때 고를 것을 보여 줍니다 */
 function cart() {
-  H.classList.add('mf-cart'); before(img('table', '고흥에서 난 것이 놓인 긴 상') + '<h1>상자에 담은 것</h1><p>빠진 것이 없는지 한 번 더 봐 주세요.</p>', 'mfk');
+  H.classList.add('mf-cart'); if (!all('.xans-order-basketpackage .ec-base-prdInfo').length) { H.classList.add('mf-cart0'); before('<p class="mfl-e">상자가 비어 있습니다</p><h1>' + MF.month + '월,<br>지금 제철부터</h1>' + MF.six(), 'mfl-0'); return; }
+  before(img('table', '고흥에서 난 것이 놓인 긴 상') + '<h1>상자에 담은 것</h1><p>빠진 것이 없는지 한 번 더 봐 주세요.</p>', 'mfk');
   var tb = first('.xans-order-tabinfo'); if (tb && all('a', tb).some(function (a) { return /해외배송상품\s*\(0\)/.test(a.textContent); })) tb.classList.add('mf-off');
   if (!tb || tb.classList.contains('mf-off')) all('#contents .ec-base-help li').forEach(function (l) { if (/해외배송/.test(l.textContent)) l.style.display = 'none'; });
   all('.xans-order-basketpackage a').forEach(function (a) { if (/견적서|해외장바구니/.test(a.textContent)) a.classList.add('mf-off'); });
-  if (!all('.xans-order-basketpackage .ec-base-prdInfo').length) { H.classList.add('mf-cart0'); var d = D.createElement('div'); d.className = 'mfl-0'; d.innerHTML = '<h2>아직 비어 있습니다</h2><p>제철에 나는 것부터 천천히 둘러보세요.</p>' + MF.six(); first('#contents').appendChild(d); }
 }
 /* 누르면 바뀌는 그림(tabs)과 계산(calc) */
 MF.widget = function (el, w) {

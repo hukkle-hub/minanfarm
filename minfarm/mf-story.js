@@ -69,7 +69,7 @@ about: ['민앤팜 소개', function () {
 };
 P.item = ['미리 보기', function () { /* 아직 팔지 않는 상품의 상세 화면을 미리 봅니다. 주소 예: /index.html?p=item&k=peach */
   var id = (location.search.match(/[?&]k=(\w+)/) || [])[1], k = Object.keys(MF.items).filter(function (x) { return MF.items[x].i === id; })[0] || '복숭아', X = MF.items[k];
-  P.item[0] = k; D.title = k + ' | 민앤팜'; el.innerHTML = '<div class="mfq-p"><section class="mfq-b">' + img(X.cut ? 'f-' + X.i : X.scene, k, '', 1) + '<div><h1>' + k + '</h1><p>' + (X.when || '') + '</p><p>지금 준비하고 있습니다. 나오면 이 자리에서 바로 고르실 수 있습니다.</p>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡으로 소식 받기', 'k') : btn(MF.shop(), '다른 먹거리 보기')) + '</div></section></div>';
+  P.item[0] = k; D.title = k + ' | 민앤팜'; el.innerHTML = '<div class="mfq-p"><section class="mfq-b">' + (X.cut ? img('f-' + X.i, k, '', 1) : MF.ai({ 유자: 'd-yuja', 김: 'd-sea' }[k] || X.me, k)) + '<div><h1>' + k + '</h1><p>' + (MF.wait(k) ? X.when || '' : '지금 제철') + '</p><p>지금 준비하고 있습니다. 나오면 이 자리에서 바로 고르실 수 있습니다.</p>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡으로 소식 받기', 'k') : btn(MF.shop(), '다른 먹거리 보기')) + '</div></section></div>';
   el.firstChild.appendChild(MF.goods(k));
 }];
 var X = P[MF.page] || P.day; D.title = X[0] + ' | 민앤팜'; X[1](); el.style.visibility = 'visible'; W.scrollTo(0, 0);
