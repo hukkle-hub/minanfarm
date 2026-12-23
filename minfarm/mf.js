@@ -32,7 +32,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=5';
+var ver = '?v=6';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -205,6 +205,7 @@ function days() { all('#contents .ec-base-table td').forEach(function (d) { if (
 function cart() {
   H.classList.add('mf-cart'); before(img('table', '고흥에서 난 것이 놓인 긴 상') + '<h1>상자에 담은 것</h1><p>빠진 것이 없는지 한 번 더 봐 주세요.</p>', 'mfk');
   var tb = first('.xans-order-tabinfo'); if (tb && all('a', tb).some(function (a) { return /해외배송상품\s*\(0\)/.test(a.textContent); })) tb.classList.add('mf-off');
+  if (!tb || tb.classList.contains('mf-off')) all('#contents .ec-base-help li').forEach(function (l) { if (/해외배송/.test(l.textContent)) l.style.display = 'none'; });
   all('.xans-order-basketpackage a').forEach(function (a) { if (/견적서|해외장바구니/.test(a.textContent)) a.classList.add('mf-off'); });
   if (!all('.xans-order-basketpackage .ec-base-prdInfo').length) { H.classList.add('mf-cart0'); var d = D.createElement('div'); d.className = 'mfl-0'; d.innerHTML = '<h2>아직 비어 있습니다</h2><p>제철에 나는 것부터 천천히 둘러보세요.</p>' + MF.six(); first('#contents').appendChild(d); }
 }
