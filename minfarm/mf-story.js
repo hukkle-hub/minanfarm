@@ -45,7 +45,7 @@ travel: ['남열해돋이해수욕장', function () {
   el.innerHTML = '<section class="mft"><div class="mft-v"></div><div class="mft-n" role="group" aria-label="사진 고르기">' + A.map(function (a) { return '<button type="button">' + a[0] + '</button>'; }).join('') + '</div>' + KTO + '</section>' +
     '<section class="mft-b"><div><h1>남열해돋이<br>해수욕장</h1><p>앞을 막는 섬이 없어 해가 바다에서 바로 떠오릅니다. 같은 이유로 파도가 높아 서퍼들이 찾습니다.</p>' + btn('https://map.kakao.com/link/search/' + encodeURIComponent('남열해돋이해수욕장'), '지도에서 보기') + '</div><div><dl>' + F.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl><p class="mfs-c">한국관광공사 안내 기준. 가기 전에 전화로 확인하세요.</p></div></section>' +
     '<section class="mft-r"><h2>해 뜨는 날의 반나절</h2><ol>' + R.map(function (r) { return '<li><span>' + r[0] + '</span><h3>' + r[1] + '</h3><p>' + r[2] + '</p></li>'; }).join('') + '</ol></section>' +
-    '<section class="mfs-e"><h2>이 바다 가까이에서 난 것들</h2><div class="mfp-r">' + ['김', '미역', '유자'].map(function (k) { return '<a href="' + MF.go(k) + '">' + img('i-' + MF.items[k].i, '') + k + '</a>'; }).join('') + '</div></section>';
+    '<section class="mfs-e"><h2>이 바다 가까이에서 난 것들</h2><div class="mfp-r">' + ['김', '미역', '유자'].map(function (k) { return '<a href="' + MF.go(k) + '">' + MF.thumb(k) + k + '</a>'; }).join('') + '</div></section>';
   var set = function (i) { press('.mft-n button', i); $('.mft-v').innerHTML = img(A[i][1], A[i][2], '', 1); }; all('.mft-n button').forEach(function (b, i) { b.onclick = function () { set(i); }; }); set(0);
 }],
 recipe: ['유자청 담그기', function () {
@@ -70,7 +70,7 @@ about: ['민앤팜 소개', function () {
 P.item = ['미리 보기', function () { /* 아직 팔지 않는 상품의 상세 화면을 미리 봅니다. 주소 예: /index.html?p=item&k=peach */
   var id = (location.search.match(/[?&]k=(\w+)/) || [])[1], k = Object.keys(MF.items).filter(function (x) { return MF.items[x].i === id; })[0] || '복숭아', X = MF.items[k];
   P.item[0] = k; D.title = k + ' | 민앤팜';
-  el.innerHTML = '<div class="mfz"><div class="mfz-b"><div class="mfz-i"><h1>' + k + '</h1>' + (MF.wait(k) ? X.when ? '<p class="mfz-w">' + X.when + '</p>' : '' : '<p class="mfz-w now">지금 제철</p>') + '<p>' + X.s + '</p><p class="mfz-g">곧 만나실 수 있습니다</p>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡으로 소식 받기') : '') + '<p class="mfz-n">사진은 AI로 만든 예시입니다. 받으시는 상품과 모양, 크기가 다를 수 있습니다.</p></div></div></div>';
+  el.innerHTML = '<div class="mfz"><div class="mfz-b"><div class="mfz-i"><h1>' + k + '</h1>' + (MF.wait(k) ? X.when ? '<p class="mfz-w">' + X.when + '</p>' : '' : '<p class="mfz-w now">지금 제철</p>') + '<p>' + X.s + '</p><p class="mfz-g">' + SET.준비중 + '</p>' + (SET.카카오톡 ? btn(SET.카카오톡, '카카오톡으로 소식 받기') : '') + ((X.pics || ['f']).every(MF.own) ? '' : '<p class="mfz-n">사진은 AI로 만든 예시입니다. 받으시는 상품과 모양, 크기가 다를 수 있습니다.</p>') + '</div></div></div>';
   var z = el.firstChild; z.insertBefore(MF.gal(MF.shots(k), k), z.firstChild); z.lastChild.appendChild(MF.goods(k));
 }];
 var X = P[MF.page] || P.day; D.title = X[0] + ' | 민앤팜'; X[1](); el.style.visibility = 'visible'; W.scrollTo(0, 0);
