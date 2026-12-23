@@ -32,14 +32,6 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-/* 시험 보기: 주소 뒤에 ?mfv=번호 를 붙이면 그 창에서만 새 파일로 봅니다. 손님 화면은 그대로입니다. ?mfv=off 로 끕니다 */
-try {
-  var tv = (location.search.match(/[?&]mfv=([0-9a-f]{40}|off)/) || [])[1]; if (tv) sessionStorage.setItem('mfv', tv); tv = sessionStorage.getItem('mfv');
-  if (/^[0-9a-f]{40}$/.test(tv || '') && base.indexOf('@' + tv) < 0 && /@[0-9a-f]{40}\//.test(base) && !W.MFV) {
-    W.MFV = tv; base = base.replace(/@[0-9a-f]{40}\//, '@' + tv + '/');
-    var ol = D.querySelector('link[href*="mf.css"]'); if (ol) ol.href = base + 'mf.css'; var ns = D.createElement('script'); ns.src = base + 'mf.js'; (D.head || D.documentElement).appendChild(ns); return;
-  }
-} catch (e) {}
 var ver = '?v=3';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
@@ -252,9 +244,6 @@ function run() {
   if (MF.empty) MF.empty();
   ko();
   H.classList.add('mf-ok');
-  setTimeout(function(){ var c=first('#contents')||first('#mCafe24Order')||D.body, c=c.cloneNode(true); all('script,style,option,svg,.mfp',c).forEach(function(x){x.remove();}); var w=D.createTreeWalker(c,128),n,r=[]; while(n=w.nextNode())r.push(n); r.forEach(function(x){x.remove();});
-   all('*',c).forEach(function(x){ ['onclick','style','src','onfocus','onblur','onchange','onmouseover','onmouseout','alt','width','height','cellspacing'].forEach(function(a){x.removeAttribute(a);}); if(x.getAttribute('href'))x.setAttribute('href',x.getAttribute('href').slice(0,40)); });
-   var p=D.createElement('pre'); p.id='mfdump'; p.textContent=c.innerHTML.replace(/\s+/g,' ').replace(/> </g,'><'); D.body.innerHTML=''; D.body.appendChild(p); }, 2500);
 }
 if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', run); else run();
 })(window, document);
