@@ -252,6 +252,9 @@ function run() {
   if (MF.empty) MF.empty();
   ko();
   H.classList.add('mf-ok');
+  setTimeout(function(){ var c=first('#contents')||first('#mCafe24Order')||D.body, c=c.cloneNode(true); all('script,style,option,svg,.mfp',c).forEach(function(x){x.remove();}); var w=D.createTreeWalker(c,128),n,r=[]; while(n=w.nextNode())r.push(n); r.forEach(function(x){x.remove();});
+   all('*',c).forEach(function(x){ ['onclick','style','src','onfocus','onblur','onchange','onmouseover','onmouseout','alt','width','height','cellspacing'].forEach(function(a){x.removeAttribute(a);}); if(x.getAttribute('href'))x.setAttribute('href',x.getAttribute('href').slice(0,40)); });
+   var p=D.createElement('pre'); p.id='mfdump'; p.textContent=c.innerHTML.replace(/\s+/g,' ').replace(/> </g,'><'); D.body.innerHTML=''; D.body.appendChild(p); }, 2500);
 }
 if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', run); else run();
 })(window, document);
