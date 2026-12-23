@@ -34,7 +34,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=11';
+var ver = '?v=12';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -88,7 +88,7 @@ var IS = MF.icons = {
   교환: IC('<path d="M4 9h14l-3.500-3.500M20 15H6l3.500 3.500"/>'),
   카드: IC('<path d="M3 6h18v12H3zM3 10h18M6.500 14.500h4"/>')
 };
-MF.pickIcon = function (t) { var m = [[/공지/, '공지'], [/후기|좋아요/, '후기'], [/주문|취소/, '주문'], [/적립|예치/, '적립금'], [/쿠폰/, '쿠폰'], [/주소/, '주소'], [/위시|관심|마음/, '찜'], [/게시|내가 쓴/, '글'], [/최근/, '시계'], [/자주|FAQ/, '물음'], [/문의|상담/, '문의'], [/회원|정보 수정|아이디|비밀번호/, '사람'], [/로그아웃/, '나가기'], [/배송/, '트럭'], [/교환|반품/, '교환'], [/결제/, '카드'], [/이용/, '상자']]; for (var i = 0; i < m.length; i++) if (m[i][0].test(t)) return IS[m[i][1]]; return ''; };
+MF.pickIcon = function (t) { var m = [[/공지/, '공지'], [/후기|좋아요/, '후기'], [/주문|취소/, '주문'], [/적립|예치/, '적립금'], [/쿠폰/, '쿠폰'], [/주소/, '주소'], [/위시|관심|마음/, '찜'], [/게시|내가 쓴/, '글'], [/최근/, '시계'], [/자주|FAQ/, '물음'], [/문의|상담/, '문의'], [/회원|정보 수정|아이디|비밀번호/, '사람'], [/로그아웃/, '나가기'], [/배송/, '트럭'], [/교환|반품|환불/, '교환'], [/기타/, '물음'], [/결제/, '카드'], [/이용/, '상자']]; for (var i = 0; i < m.length; i++) if (m[i][0].test(t)) return IS[m[i][1]]; return ''; };
 var img = MF.img = function (f, alt, cls, eager) { return '<img src="' + MF.src(f) + '" alt="' + (alt || '') + '"' + (cls ? ' class="' + cls + '"' : '') + (eager ? '' : ' loading="lazy"') + ' decoding="async">'; };
 /* 민 사진: 아래쪽에 표시가 붙습니다 */
 MF.ai = function (f, alt, cls) { if (/^p-/.test(f)) return '<span class="mf-ph ' + (cls || '') + '">' + img(f, alt) + '</span>'; return '<span class="mf-ai ' + (cls || '') + '">' + img(f, alt) + '</span>'; };
@@ -222,6 +222,32 @@ MF.season = function (note) {
 };
 /* 그림과 글을 줄 맞춰 놓습니다. s는 그림을 왼쪽에 작게, n은 순서 번호 */
 MF.rows = function (a, cls, n) { return '<ol class="mfy-e ' + cls + (n ? ' n' : '') + (a[0][2] ? '' : ' t') + '">' + a.map(function (e) { return '<li>' + (e[2] ? '<span>' + img(e[2], '') + '</span>' : '') + '<div><h3>' + e[0] + '</h3><p>' + e[1] + '</p></div></li>'; }).join('') + '</ol>'; };
+/* 움직이는 사진: 사진 여러 장이 천천히 다가가며 이어집니다. 누르면 그 자리로 다가갑니다 */
+MF.move = function (box, L, title) {
+  var N = 7, still = W.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, run = !still, t = 0, last = 0, vis = true, look = null, e = 0;
+  var P = L.map(function (x) { var q = (x[2] || '').split(',').map(parseFloat); return { x: (isNaN(q[0]) ? 50 : q[0]) / 100, y: (isNaN(q[1]) ? 50 : q[1]) / 100, z: Math.min(4, Math.max(1.05, q[2] || 1.18)) }; });
+  box.innerHTML = '<div class="mfmv-s" role="group" aria-label="' + (title || '움직이는 사진') + '">' + L.map(function (x) { return '<img src="' + MF.src(x[0]) + '" alt="' + (x[1] || '') + '" loading="lazy" draggable="false">'; }).join('') + '<p aria-live="off"></p><button type="button"></button></div>' + (title ? '<h2>' + title + '</h2>' : '');
+  var st = box.firstChild, im = all('img', st), cap = st.querySelector('p'), b = st.querySelector('button'), was = -1;
+  function draw() {
+    var n = L.length, i = Math.floor(t / N) % n, u = (t % N) / N, W0 = st.clientWidth, H0 = st.clientHeight;
+    im.forEach(function (m, j) {
+      var on = j === i ? Math.min(1, u * N / 1.1) : j === (i + n - 1) % n && u * N < 1.1 && n > 1 && t > N * .5 ? 1 : 0; if (t < 1.1 && j === i) on = 1;
+      m.style.opacity = on; m.style.zIndex = j === i ? 2 : 1; if (!on) return;
+      var v = j === i ? u : 1, k = v * v * (3 - 2 * v), q = P[j], z = 1 + (q.z - 1) * k, x = .5 + (q.x - .5) * k, y = .5 + (q.y - .5) * k;
+      if (j === i && look) { var g = e * e * (3 - 2 * e); z += (Math.max(z, 2.4) - z) * g; x += (look[0] - x) * g; y += (look[1] - y) * g; }
+      var ra = m.naturalWidth / m.naturalHeight || 1.5, iw = Math.max(W0, H0 * ra), ih = iw / ra, hx = W0 / (2 * z * iw), hy = H0 / (2 * z * ih); /* 자리는 사진 기준이라 휴대폰과 PC가 같은 곳을 봅니다 */
+      x = Math.max(hx, Math.min(1 - hx, x)); y = Math.max(hy, Math.min(1 - hy, y)); m.style.width = iw + 'px'; m.style.height = ih + 'px';
+      m.style.transform = 'translate(' + (W0 / 2 - x * z * iw).toFixed(2) + 'px,' + (H0 / 2 - y * z * ih).toFixed(2) + 'px) scale(' + z.toFixed(4) + ')';
+    });
+    if (was !== i) { was = i; cap.textContent = im[i].alt; cap.hidden = !im[i].alt; }
+  }
+  function btn() { b.innerHTML = run ? I.pause : I.play; b.setAttribute('aria-label', run ? '사진 멈추기' : '사진 움직이기'); }
+  function loop(n) { var d = Math.min(.05, (n - last) / 1000); last = n; if (vis && !D.hidden) { if (look) e = Math.min(1, e + d / .9); else if (e > 0) e = Math.max(0, e - d / .7); if (run && !look) t += d; if (run || look || e > 0) draw(); } requestAnimationFrame(loop); }
+  b.onclick = function (ev) { ev.stopPropagation(); run = !run; look = null; btn(); draw(); };
+  st.onclick = function (ev) { var r = st.getBoundingClientRect(), i = Math.floor(t / N) % L.length, m = im[i].getBoundingClientRect(); look = look ? null : [(ev.clientX - m.left) / m.width, (ev.clientY - m.top) / m.height]; if (still) { e = look ? 1 : 0; } draw(); };
+  if (W.IntersectionObserver) new IntersectionObserver(function (a) { vis = a[a.length - 1].isIntersecting; }).observe(st);
+  MF._move = function (v) { t = v; run = false; look = null; e = 0; btn(); draw(); }; btn(); if (still) t = N * .6; draw(); W.addEventListener('resize', draw); requestAnimationFrame(loop);
+};
 MF.goods = function (k, real) { /* 설명, 먹는 방법, 고르기와 보관. 상세 화면(real)과 미리 보기가 같이 씁니다 */
   var X = MF.items[k], s = D.createElement('section'), eat = X.eat || (X.w && X.w.t) || [], n = !X.eat && X.w && X.w.n, dl = function (a) { return '<dl>' + a.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; };
   s.className = 'mfp mfy'; s.setAttribute('aria-label', k + ' 이야기');
@@ -229,12 +255,13 @@ MF.goods = function (k, real) { /* 설명, 먹는 방법, 고르기와 보관. �
     '<section class="mfy-r" id="mf-eat"><h2>' + (X.eatT || '먹는 방법') + '</h2><div>' + 
     (eat.length ? MF.rows(eat, n || eat.length > 3 ? 's' : '', n) : '') +
     (X.link ? '<a href="' + X.link[1] + '" class="mf-btn">' + X.link[0] + I.arrow + '</a>' : '') + (X.warn ? '<p class="mfp-x"><strong>꼭 지켜 주세요.</strong> ' + X.warn + '</p>' : '') + (X.eat && X.w ? '<div class="mfp-w"></div>' : '') + '</div></section>' +
+    (X.move && X.move.length ? '<div class="mfmv"></div>' : '') +
     (X.tip ? '<section class="mfy-r"><h2>깨알 상식</h2><div class="mfy-t">' + MF.ai(['t-fact', 't-ok', 't-think'][Object.keys(MF.items).indexOf(k) % 3], '모델 민') + '<div><h3>' + X.tip[0] + '</h3><p>' + X.tip[1] + '</p></div></div></section>' : '') +
     (X.know && X.know.length ? '<details class="mfy-r"><summary><h2>고르기와 보관</h2></summary><div>' + dl(X.know) + '</div></details>' : '') +
     (X.box ? '<details class="mfy-r"><summary><h2>상자를 받으시면</h2></summary><div><h3>' + X.box[0] + '</h3><p>' + X.box[1] + '</p></div></details>' : '') +
     (eat.some(function (e) { return e[2] && !MF.own(e[2]); }) ? '<p class="mfq-n">먹는 방법의 그림은 AI로 그렸습니다.</p>' : '') +
     '<section class="mfy-r l"><h2>곳간에 더 있는 것</h2><div class="mfp-r">' + MF.order().filter(function (x) { return x !== k; }).map(function (x) { return '<a href="' + MF.go(x) + '">' + MF.thumb(x) + x + '</a>'; }).join('') + '</div></section>';
-  var w = s.querySelector('.mfp-w'); if (w) MF.widget(w, X.w); return s;
+  var w = s.querySelector('.mfp-w'); if (w) MF.widget(w, X.w); w = s.querySelector('.mfmv'); if (w) MF.move(w, X.move, X.moveT); return s;
 };
 function detail() {
   H.classList.add('mf-detail');
@@ -404,7 +431,7 @@ MF.read = function (text) {
   }); return out;
 };
 MF.edit = function (text) {
-  var ONE = { 한줄: 's', 제목: 'h', 설명: 'say', 제철글: 'when', 먹는방법제목: 'eatT', 주의: 'warn' }, TWO = { 깨알상식: 'tip', 받으시면: 'box', 버튼: 'link' }, MANY = { 표: 'fact', 고르기와보관: 'know' };
+  var ONE = { 한줄: 's', 제목: 'h', 설명: 'say', 제철글: 'when', 먹는방법제목: 'eatT', 주의: 'warn' }, TWO = { 깨알상식: 'tip', 받으시면: 'box', 버튼: 'link' }, MANY = { 표: 'fact', 고르기와보관: 'know' }; /* 움직이는 사진: 사진 | 글 | 다가갈 곳(가로,세로,배율) */
   var some = function (v) { return v.some(Boolean); }, http = function (v) { return /^(https?:\/\/|\/)/.test(v) ? v : ''; };
   MF.read(text).forEach(function (S0, no) {
     var name = S0.이름.replace(/\s/g, ''), L = {}; S0.줄.forEach(function (x) { (L[x[0]] = L[x[0]] || []).push(x[1]); });
@@ -426,6 +453,7 @@ MF.edit = function (text) {
     if (!X) { if (!L.한줄 && !L.설명 && !L.사진) return; X = MF.items[name] = { i: 'new' + no, s: '', say: '', h: name, me: 'hero-field', pics: ['hero-field'], face: 'hero-field', thumb: 'hero-field' }; } /* 새 먹거리 */
     Object.keys(ONE).forEach(function (k) { if (L[k]) X[ONE[k]] = one(k); });
     Object.keys(TWO).forEach(function (k) { if (L[k]) X[TWO[k]] = L[k][0][1] ? [L[k][0][0], L[k][0].slice(1).join(' | ')] : null; });
+    if (L.움직이는사진) X.move = list('움직이는사진').filter(function (x) { return x[0]; }); if (L.움직이는사진제목) X.moveT = one('움직이는사진제목');
     Object.keys(MANY).forEach(function (k) { if (L[k]) X[MANY[k]] = list(k).map(function (x) { return [x[0], x.slice(1).join(' | ')]; }); });
     if (X.link && !http(X.link[1])) X.link = null; if (X.fact && !X.fact.length) X.fact = null;
     var step = function (x) { return x[2] ? [x[0], x[1] || '', x[2]] : [x[0], x[1] || '']; };
