@@ -302,3 +302,5 @@ html.mf-detail .imgArea img[alt*="마우스를"],html.mf-detail :is(#zoom_wrap,#
 html.mf-detail .xans-product-detaildesign tr.mfi-row :is(th,td) *{font-size:16px!important;line-height:1.6!important}
 html.mf-det2 .xans-product-additional>:is(#prdInfo,#prdReview,#prdQnA):not(.mf-off){width:100%!important;max-width:1040px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}html.mf-det2 :is(#prdInfo,#prdReview,#prdQnA)>*,html.mf-det2 .detail_guide .ec-base-fold,html.mf-det2 .detail_guide :is(.title,.contents,.info){width:auto!important;max-width:none!important;float:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
 html.mf-shop #contents .ec-base-fold>.title:after{display:block!important}
+html.mf-shop.mf-det2 #contents :is(#prdInfo,#prdReview,#prdQnA) :is(.mfh2,.board_title){padding-bottom:18px!important}
+html.mf-shop.mf-det2 #contents .xans-product-additional>:is(#prdInfo,#prdReview,#prdQnA):not(.mf-off){padding-top:72px!important;padding-bottom:0!important}
