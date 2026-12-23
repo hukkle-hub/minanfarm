@@ -32,7 +32,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=7';
+var ver = '?v=8';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -129,33 +129,82 @@ function list() {
   var q = ''; try { q = decodeURIComponent((location.search.match(/[?&]keyword=([^&]*)/) || [])[1] || '').replace(/\+/g, ' '); } catch (e) {}
   var t = title() || '먹거리', item = MF.which(q) || MF.which(t), X = MF.items[item];
   H.classList.add('mf-list');
-  before('<div class="mfl-h">' + img(X && X.cut ? 'x-' + X.i : 'hero-field', X && X.cut ? '자른 ' + item : '안개 낀 유자밭의 아침', '', 1) + '<div><h1>' + (item || (t === '먹거리' || t.length > 14 || t.length < 2 ? '고흥의 먹거리' : t)) + '</h1><p>' + (X ? X.s : '농부가 직접 고른 것만 보냅니다.') + '</p></div></div>' +
+  var whole = !item && !q && (t === '먹거리' || t.length > 14 || t.length < 2 || /전체|상품\s*목록/.test(t)); /* 전체 화면은 제철 칸으로 시작합니다 */
+  var L0 = before((whole ? '' : '<div class="mfl-h">' + img(X && X.cut ? 'x-' + X.i : 'hero-field', X && X.cut ? '자른 ' + item : '안개 낀 유자밭의 아침', '', 1) + '<div><h1>' + (item || (t === '먹거리' || t.length > 14 || t.length < 2 ? '고흥의 먹거리' : t)) + '</h1><p>' + (X ? X.s : '농부가 직접 고른 것만 보냅니다.') + '</p></div></div>') +
     '<nav class="mfl-n" aria-label="먹거리 종류"><a href="' + MF.shop() + '" data-shop>전체</a>' + MF.order().map(function (k) { return '<a href="' + MF.go(k) + '"' + (item === k ? ' aria-current="page"' : '') + '>' + k + '</a>'; }).join('') + '</nav>', 'mfl');
+  if (whole) L0.insertBefore(MF.season(), L0.firstChild);
   MF.empty = function () { /* 진열한 상품이 아직 없을 때 */
     if (all('#contents .prdList > li').length) return;
     H.classList.add('mf-none'); var d = D.createElement('div'); d.className = 'mfl-0';
-    d.innerHTML = '<h2>' + (item ? item + ', 준비하고 있습니다' : q ? '찾으시는 것이 아직 없습니다' : MF.month + '월, 지금 제철부터') + '</h2>' + (X && X.cut ? '<p><a class="mf-btn k" href="' + S('item&k=' + X.i) + '">' + item + ' 미리 보기' + I.arrow + '</a></p>' : '') + MF.six(item); first('#contents').appendChild(d);
+    d.innerHTML = '<h2>' + (item ? item + ', 준비하고 있습니다' : q ? '찾으시는 것이 아직 없습니다' : '다음에 나올 것') + '</h2>' + (X && X.cut ? '<p><a class="mf-btn k" href="' + S('item&k=' + X.i) + '">' + item + ' 미리 보기' + I.arrow + '</a></p>' : '') + MF.six(item, 0, whole); first('#contents').appendChild(d);
   };
 }
 /* 지금 달에 나는 것부터 가까운 순서로. 위쪽 '제철' 표를 따릅니다 */
 MF.month = new Date().getMonth() + 1;
 MF.wait = function (k) { for (var n = 0; n < 12; n++) { var m = (MF.month - 1 + n) % 12 + 1; if ((SET.제철[m] || '').split(',').some(function (t) { return MF.which(t.trim()) === k; })) return n; } return 99; };
 MF.order = function () { return Object.keys(MF.items).map(function (k, i) { return [MF.wait(k), i, k]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (a) { return a[2]; }); };
-MF.six = function (no, cut) { return '<div class="mfl-6">' + MF.order().filter(function (k) { return k !== no && MF.wait(k) < 99 && (!cut || MF.items[k].cut); }).slice(0, 6).map(function (k) { var X = MF.items[k], n = MF.wait(k); return '<a href="' + S('item&k=' + X.i) + '">' + (X.cut ? '<span class="mf-ph">' + img('f-' + X.i, k) + '</span>' : MF.ai(X.me, k)) + '<h3>' + k + '</h3><p' + (n ? '>' + (X.when || (MF.month - 1 + n) % 12 + 1 + '월부터') : ' class="now">지금 제철') + '</p></a>'; }).join('') + '</div>'; };
-MF.goods = function (k) { /* 상품 이야기. 상세 화면과 미리 보기가 같이 씁니다 */
-  var X = MF.items[k], s = D.createElement('section'); s.className = 'mfp' + (X.cut ? ' mfq' : ''); s.setAttribute('aria-label', k + ' 이야기');
-  s.innerHTML = (X.cut ? '<div class="mfq-h">' + img('x-' + X.i, '자른 ' + k) + '<div><h2>' + X.h + '</h2><p>' + X.s + '</p></div></div><dl class="mfq-s">' + X.fact.map(function (a) { return '<div><dt>' + a[0] + '</dt><dd>' + a[1] + '</dd></div>'; }).join('') + '</dl>'
-    : '<div class="mfp-t">' + img(X.scene, '', X.wide ? 'w' : '') + '<h2>' + X.h + '</h2><p>' + X.s + '</p></div>') + '<div class="mfp-w"></div>' +
-    '<div class="mfp-m">' + MF.ai(X.me, k + ' 소개하는 모델 민') + '<div><h3>' + X.tip[0] + '</h3><p>' + X.tip[1] + '</p>' + (X.link ? '<a href="' + X.link[1] + '" class="mf-btn">' + X.link[0] + I.arrow + '</a>' : '') + '</div></div>' +
-    (X.cut ? '<div class="mfq-o">' + img('o-' + X.i, '상자에 담긴 ' + k) + '<div><h3>' + X.box[0] + '</h3><p>' + X.box[1] + '</p></div></div>' : '') +
-    '<h3 class="mfp-k">알아 두실 것</h3><dl>' + X.know.map(function (a) { return '<div><dt>' + a[0] + '</dt><dd>' + a[1] + '</dd></div>'; }).join('') + '</dl>' + (X.warn ? '<p class="mfp-x"><strong>꼭 지켜 주세요.</strong> ' + X.warn + '</p>' : '') +
-    (X.cut ? '<p class="mfq-n">사진은 AI로 만든 예시입니다. 받으시는 상품과 모양, 크기가 다를 수 있습니다.</p>' : '') +
-    '<h3 class="mfp-k">곳간에 더 있는 것</h3><div class="mfp-r">' + MF.order().filter(function (x) { return x !== k; }).map(function (x) { return '<a href="' + MF.go(x) + '">' + img('i-' + MF.items[x].i, '') + x + '</a>'; }).join('') + '</div>';
-  MF.widget(s.querySelector('.mfp-w'), X.w); return s;
+MF.six = function (no, cut, later) { return '<div class="mfl-6">' + MF.order().filter(function (k) { return k !== no && MF.wait(k) < 99 && (!cut || MF.items[k].cut) && (!later || MF.wait(k)); }).slice(0, 6).map(function (k) { var X = MF.items[k], n = MF.wait(k); return '<a href="' + S('item&k=' + X.i) + '">' + (X.cut ? '<span class="mf-ph">' + img('f-' + X.i, k) + '</span>' : MF.ai(X.me, k)) + '<h3>' + k + '</h3><p' + (n ? '>' + (X.when || (MF.month - 1 + n) % 12 + 1 + '월부터') : ' class="now">지금 제철') + '</p></a>'; }).join('') + '</div>'; };
+/* 상품 사진 넘겨 보기. 사진은 위에 멈춰 있고, 사진 위에서 밀면 사진만 넘어갑니다. 사진은 [그림 태그, 모양] */
+MF.gal = function (list, name) {
+  var g = D.createElement('div'); g.className = 'mfu';
+  g.innerHTML = '<div class="mfu-s" tabindex="0" role="group" aria-label="' + name + ' 사진 ' + list.length + '장">' + list.map(function (x) { return '<figure' + (x[1] ? ' class="' + x[1] + '"' : '') + '>' + x[0] + '</figure>'; }).join('') + '</div>' +
+    (list.length > 1 ? '<div class="mfu-d">' + list.map(function (x, i) { return '<button type="button" data-i="' + i + '" aria-label="사진 ' + (i + 1) + '"></button>'; }).join('') + '</div><button type="button" class="mfu-a p" data-n="-1" aria-label="이전 사진">' + I.arrow + '</button><button type="button" class="mfu-a" data-n="1" aria-label="다음 사진">' + I.arrow + '</button>' : '');
+  var r = g.firstChild, now = 0, /* 위아래로 넘깁니다 */ slow = W.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var mark = function () { now = Math.max(0, Math.min(list.length - 1, Math.round(r.scrollTop / (r.clientHeight || 1)))); all('.mfu-d button', g).forEach(function (b, i) { if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); all('.mfu-a', g).forEach(function (b) { b.disabled = +b.dataset.n < 0 ? !now : now === list.length - 1; }); };
+  var go = function (n) { r.scrollTo({ top: n * r.clientHeight, behavior: slow ? 'auto' : 'smooth' }); };
+  g.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) go(b.dataset.i ? +b.dataset.i : now + +b.dataset.n); });
+  r.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' && now < list.length - 1) { e.preventDefault(); go(Math.min(list.length - 1, now + 1)); } if (e.key === 'ArrowUp' && now) { e.preventDefault(); go(Math.max(0, now - 1)); } });
+  var last = 0; r.addEventListener('wheel', function (e) { /* 마우스 바퀴 한 번에 한 장. 끝 장에서는 화면이 이어서 내려갑니다 */
+    var n = now + (e.deltaY > 0 ? 1 : -1); if (!e.deltaY || e.ctrlKey || ((n < 0 || n >= list.length) && Date.now() - last > 500)) return;
+    e.preventDefault(); if (Date.now() - last > 500 && Math.abs(e.deltaY) > 3) { last = Date.now(); go(n); }
+  }, { passive: false });
+  r.addEventListener('scroll', mark, { passive: true }); W.addEventListener('resize', function () { r.scrollTop = now * r.clientHeight; }); mark();
+  return g;
+};
+MF.shots = function (k) { /* 아직 팔지 않는 상품의 사진. 모델이 나온 사진에는 표시가 붙습니다 */
+  var X = MF.items[k];
+  return (X.pics || ['f-' + X.i, 'x-' + X.i, X.me, 'o-' + X.i]).map(function (f, i) { var me = /^(n|c|d|r|b)-|^hanwoo$/.test(f), t = i ? k + ' 사진 ' + (i + 1) : k; return [me ? MF.ai(f, '모델 민과 ' + k) : img(f, t, '', !i), /^(branch|sea)$/.test(f) ? 'c' : /^x-/.test(f) ? 'x' : '']; });
+};
+/* 제철 칸. 큰 달 숫자와 열두 달 줄, 그달에 나는 것을 크게 보여 줍니다. 달을 누르면 바뀝니다 */
+MF.season = function (note) {
+  var el = D.createElement('section'); el.className = 'mfje'; el.setAttribute('aria-label', '달마다 제철');
+  var of = function (m) { return (SET.제철[m] || '').split(',').map(function (t) { return MF.which(t.trim()); }).filter(Boolean); };
+  var h = ''; for (var m = 1; m <= 12; m++) h += '<button type="button" data-m="' + m + '" aria-label="' + m + '월">' + m + '</button>';
+  el.innerHTML = '<div class="mfje-t">' + (note ? '<p class="mfje-0">' + note + '</p>' : '') + '<h1 aria-live="polite"></h1><p class="mfje-n"></p><div class="mfje-m" role="group" aria-label="달 고르기">' + h + '</div></div><div class="mfje-c"></div>';
+  var c = el.lastChild, set = function (n) {
+    var L = of(n), now = n === MF.month;
+    el.querySelector('h1').innerHTML = '<b>' + n + '</b>월'; el.querySelector('.mfje-n').textContent = now ? '지금 고흥에서 나는 것' : '이달에 나는 것';
+    all('.mfje-m button', el).forEach(function (b) { var x = +b.dataset.m; b.setAttribute('aria-pressed', x === n); b.classList.toggle('now', x === MF.month); });
+    c.className = 'mfje-c n' + Math.min(L.length, 4); c.scrollLeft = 0;
+    c.innerHTML = L.map(function (k) { var X = MF.items[k], f = X.big || (X.cut ? 'f-' + X.i : X.me); return '<a href="' + S('item&k=' + X.i) + '">' + (X.cut ? '<span class="mf-ph">' + img(f, '', '', 1) + '</span>' : MF.ai(f, '').replace('loading="lazy"', '')) + '<strong>' + k + '</strong><i>' + (now ? '지금 제철' : n + '월 제철') + '</i></a>'; }).join('');
+  };
+  el.querySelector('.mfje-m').onclick = function (e) { var b = e.target.closest('button'); if (b) set(+b.dataset.m); }; set(MF.month);
+  return el;
+};
+/* 그림과 글을 줄 맞춰 놓습니다. s는 그림을 왼쪽에 작게, n은 순서 번호 */
+MF.rows = function (a, cls, n) { return '<ol class="mfy-e ' + cls + (n ? ' n' : '') + (a[0][2] ? '' : ' t') + '">' + a.map(function (e) { return '<li>' + (e[2] ? '<span>' + img(e[2], '') + '</span>' : '') + '<div><h3>' + e[0] + '</h3><p>' + e[1] + '</p></div></li>'; }).join('') + '</ol>'; };
+MF.goods = function (k, real) { /* 설명, 먹는 방법, 고르기와 보관. 상세 화면(real)과 미리 보기가 같이 씁니다 */
+  var X = MF.items[k], s = D.createElement('section'), eat = X.eat || X.w.t, n = !X.eat && X.w.n, dl = function (a) { return '<dl>' + a.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; };
+  s.className = 'mfp mfy'; s.setAttribute('aria-label', k + ' 이야기');
+  s.innerHTML = '<section class="mfy-r"><h2>설명</h2><div><p class="mfy-h">' + X.h.replace('<br>', ' ') + '</p><p>' + X.say + '</p>' + (X.fact ? dl(X.fact) : '') + '</div></section>' +
+    '<section class="mfy-r" id="mf-eat"><h2>' + (X.eatT || '먹는 방법') + '</h2><div>' + 
+    MF.rows(eat, n || eat.length > 3 ? 's' : '', n) +
+    (X.link ? '<a href="' + X.link[1] + '" class="mf-btn">' + X.link[0] + I.arrow + '</a>' : '') + (X.warn ? '<p class="mfp-x"><strong>꼭 지켜 주세요.</strong> ' + X.warn + '</p>' : '') + (X.eat ? '<div class="mfp-w"></div>' : '') + '</div></section>' +
+    '<section class="mfy-r"><h2>깨알 상식</h2><div class="mfy-t">' + MF.ai('t-fact', '검지를 세운 모델 민') + '<div><h3>' + X.tip[0] + '</h3><p>' + X.tip[1] + '</p></div></div></section>' +
+    '<details class="mfy-r"><summary><h2>고르기와 보관</h2></summary><div>' + dl(X.know) + '</div></details>' +
+    (X.box ? '<details class="mfy-r"><summary><h2>상자를 받으시면</h2></summary><div><h3>' + X.box[0] + '</h3><p>' + X.box[1] + '</p></div></details>' : '') +
+    '<p class="mfq-n">먹는 방법의 그림은 AI로 그렸습니다.</p>' +
+    '<section class="mfy-r l"><h2>곳간에 더 있는 것</h2><div class="mfp-r">' + MF.order().filter(function (x) { return x !== k; }).map(function (x) { return '<a href="' + MF.go(x) + '">' + img('i-' + MF.items[x].i, '') + x + '</a>'; }).join('') + '</div></section>';
+  var w = s.querySelector('.mfp-w'); if (w) MF.widget(w, X.w); return s;
 };
 function detail() {
   H.classList.add('mf-detail');
   var n = first('.infoArea h1, .infoArea h2, .headingArea h1, .headingArea h2'), k = MF.which(n ? n.textContent : D.title), X = MF.items[k], area = first('.infoArea');
+  var ia = first('.imgArea'), pics = []; /* 사진을 여러 장 올린 상품은 넘겨 보게 합니다. 한 장이면 원래대로 둡니다 */
+  if (ia) {
+    all('.xans-product-mobileimage li img, .listImg li img', ia).forEach(function (m) { var u = (m.getAttribute('data-src') || m.getAttribute('src') || ''), b = u.replace(/\/(small|tiny|medium)\//, '/big/'), id = b.split('?')[0].split('/').pop(); if (/icon|noimg|^$/i.test(id) || pics.some(function (x) { return x[1] === id; })) return; pics.push([b, id, u]); });
+    if (pics.length > 1) { var nm = n ? n.textContent.trim().replace(/"/g, '') : '상품', gl = MF.gal(pics.map(function (x, i) { return ['<img src="' + x[0] + '" alt="' + nm + (i ? ' ' + (i + 1) : '') + '"' + (i ? ' loading="lazy"' : '') + '>', '']; }), nm); all('img', gl).forEach(function (m, i) { m.onerror = function () { m.onerror = null; m.src = pics[i][2]; }; }); ia.insertBefore(gl, ia.firstChild); H.classList.add('mf-gal'); }
+  }
   if (area) {
     if (n && X) { var p = D.createElement('p'); p.className = 'mfi-s'; p.textContent = X.s; n.parentNode.appendChild(p); }
     all('.xans-product-detaildesign tr', area).forEach(function (tr) { /* 가격은 크게, 배송은 한 줄로 */
@@ -168,7 +217,7 @@ function detail() {
     if (act && bar) { if (W.IntersectionObserver) new IntersectionObserver(function (e) { H.classList.toggle('mf-bar', !e[0].isIntersecting); }).observe(act); else H.classList.add('mf-bar'); }
   }
   var box = first('.xans-product-additional'), at = first('#prdDetail');
-  if (X) { var s = MF.goods(k); if (at) at.insertBefore(s, at.firstChild); else (first('.xans-product-detail') || first('#contents')).appendChild(s); }
+  if (X) { var s = MF.goods(k, 1); if (at) at.insertBefore(s, at.firstChild); else (first('.xans-product-detail') || first('#contents')).appendChild(s); }
   if (!box || !at) return;
   /* 배송·교환 안내: 적어 둔 것만 보이고, 배송만 펼쳐 둡니다 */
   all('#prdInfo .ec-base-fold').forEach(function (f) {
@@ -187,7 +236,7 @@ function detail() {
   var num = function (h) { var a = first('.xans-product-additional a[href="' + h + '"] span'); a = a ? a.textContent.replace(/\D/g, '') : ''; return a && a !== '0' ? ' <i>' + a + '</i>' : ''; };
   var r = board('#prdReview', '후기', '후기 쓰기', '아직 후기가 없습니다.<br>드셔 보신 이야기를 들려주세요.', 't-ok'), q = board('#prdQnA', '문의', '문의하기', '궁금한 것을 남겨 주시면<br>농부가 답해 드립니다.', 't-think');
   var info = first('#prdInfo'); if (info) { var h2 = D.createElement('h2'); h2.className = 'mfh2'; h2.textContent = '배송과 교환'; info.insertBefore(h2, info.firstChild); }
-  var tabs = [['prdDetail', X ? '이야기' : '상세'], info && ['prdInfo', '배송·교환'], r && ['prdReview', '후기' + num('#prdReview')], q && ['prdQnA', '문의' + num('#prdQnA')]].filter(Boolean);
+  var tabs = [['prdDetail', X ? '설명' : '상세'], X && ['mf-eat', '먹는 방법'], info && ['prdInfo', '배송·교환'], r && ['prdReview', '후기' + num('#prdReview')], q && ['prdQnA', '문의' + num('#prdQnA')]].filter(Boolean);
   var nav = D.createElement('nav'); nav.className = 'mfn'; nav.setAttribute('aria-label', '상품 안내'); nav.innerHTML = tabs.map(function (t) { return '<a href="#' + t[0] + '">' + t[1] + '</a>'; }).join('');
   box.insertBefore(nav, at); H.classList.add('mf-det2');
   var mark = function () { var y = nav.getBoundingClientRect().bottom + 40, c = tabs[0][0]; tabs.forEach(function (t) { var e = D.getElementById(t[0]); if (e && e.getBoundingClientRect().top <= y) c = t[0]; }); all('a', nav).forEach(function (a) { if (a.hash === '#' + c) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
@@ -207,7 +256,7 @@ function help() {
 function days() { all('#contents .ec-base-table td').forEach(function (d) { if (d.children.length) return; var m = d.textContent.trim().match(/^(\d{4})-(\d\d)-(\d\d) \d\d:\d\d(:\d\d)?$/); if (m) d.textContent = m[1] + '.' + m[2] + '.' + m[3]; }); }
 /* 장바구니: 해외배송을 쓰지 않으면 그 칸을 감추고, 비었을 때 고를 것을 보여 줍니다 */
 function cart() {
-  H.classList.add('mf-cart'); if (!all('.xans-order-basketpackage .ec-base-prdInfo').length) { H.classList.add('mf-cart0'); before('<p class="mfl-e">상자가 비어 있습니다</p><h1>' + MF.month + '월,<br>지금 제철부터</h1>' + MF.six(), 'mfl-0'); return; }
+  H.classList.add('mf-cart'); if (!all('.xans-order-basketpackage .ec-base-prdInfo').length) { H.classList.add('mf-cart0'); var z = before('<h2>다음에 나올 것</h2>' + MF.six('', 0, 1), 'mfl-0'); z.parentNode.insertBefore(MF.season('상자가 비어 있습니다. 제철부터 담아 보세요.'), z); return; }
   before(img('table', '고흥에서 난 것이 놓인 긴 상') + '<h1>상자에 담은 것</h1><p>빠진 것이 없는지 한 번 더 봐 주세요.</p>', 'mfk');
   var tb = first('.xans-order-tabinfo'); if (tb && all('a', tb).some(function (a) { return /해외배송상품\s*\(0\)/.test(a.textContent); })) tb.classList.add('mf-off');
   if (!tb || tb.classList.contains('mf-off')) all('#contents .ec-base-help li').forEach(function (l) { if (/해외배송/.test(l.textContent)) l.style.display = 'none'; });
@@ -218,57 +267,54 @@ MF.widget = function (el, w) {
   if (!w) { el.remove(); return; }
   var id = 'w' + Math.random().toString(36).slice(2, 7);
   if (w.t) {
-    var pic = w.t[0][2];
-    el.innerHTML = '<h3>' + w.q + '</h3><div class="mfw' + (pic ? ' p' : '') + '">' + (pic ? '<div class="mfw-i"></div>' : '') + '<div><div class="mfw-b" role="group" aria-label="' + w.q + '">' + w.t.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + (w.n ? (i + 1) + '. ' : '') + x[0] + '</button>'; }).join('') + '</div><p id="' + id + '" aria-live="polite"></p></div></div>';
-    var set = function (i) { all('button', el).forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); }); el.querySelector('#' + id).textContent = w.t[i][1]; if (pic) el.querySelector('.mfw-i').innerHTML = img(w.t[i][2], w.t[i][0]); };
-    el.onclick = function (e) { var b = e.target.closest('button'); if (b) set(+b.dataset.i); }; set(0);
+    el.classList.add('r'); el.innerHTML = '<h3 class="mfy-q">' + w.q + '</h3>' + MF.rows(w.t, 's', w.n);
   } else {
     el.innerHTML = '<h3><label for="' + id + '">' + w.q + '</label></h3><div class="mfw-c"><input type="range" id="' + id + '" min="' + w.r[0] + '" max="' + w.r[1] + '" value="' + w.r[2] + '"><output for="' + id + '" aria-live="polite"></output></div>';
     var r = el.querySelector('input'), o = el.querySelector('output'), up = function () { o.innerHTML = w.f(+r.value); r.setAttribute('aria-valuetext', o.textContent); }; r.oninput = up; up();
   }
 };
 MF.items = {
-  복숭아: { i: 'peach', cut: 1, me: 'n-peach', when: '보통 7~9월', h: '손대면<br>자국이 남는 것', s: '그래서 살살 다룹니다.', fact: [['제철', '보통 7~9월'], ['먹기 좋을 때', '향이 진해지고 꼭지 쪽이 살짝 말랑할 때'], ['두는 곳', '서늘한 실온. 먹기 한 시간 전에만 냉장고']],
+  복숭아: { i: 'peach', say: '받은 날보다 하루 이틀 뒤가 더 맛있기도 합니다. 실온에 두면 향이 올라오고, 꼭지 쪽이 살짝 말랑해지면 드실 때입니다.', eat: [['그대로', '흐르는 물에 솜털을 문질러 씻고, 껍질째 드시거나 얇게 벗겨 썹니다.', 'e-peach1'], ['요거트에', '한 입 크기로 썰어 플레인 요거트에 올립니다. 따로 단 것을 넣지 않아도 됩니다.', 'e-peach2'], ['조림', '껍질과 씨를 빼고 설탕을 조금 넣어 약한 불에 졸입니다. 식혀서 냉장고에 두고 드세요.', 'e-peach3']], cut: 1, me: 'n-peach', when: '보통 7~9월', h: '손대면<br>자국이 남는 것', s: '그래서 살살 다룹니다.', fact: [['제철', '보통 7~9월'], ['먹기 좋을 때', '향이 진해지고 꼭지 쪽이 살짝 말랑할 때'], ['두는 곳', '서늘한 실온. 먹기 한 시간 전에만 냉장고']],
     tip: ['차게 두는 건 한 시간만', '냉장고에 오래 두면 단맛이 줄고 살이 질겨집니다. 먹기 한 시간쯤 전에 넣어 두세요.'],
-    w: { q: '지금 어떤 상태인가요', t: [['아직 단단해요', '신문지에 하나씩 싸서 바람 통하는 실온에 하루 이틀 두세요. 겹쳐 쌓지 않습니다.'], ['향이 올라와요', '가장 좋을 때입니다. 한 시간만 차게 했다가 바로 드세요.'], ['많이 물러졌어요', '껍질과 씨를 빼고 썰어 얼리세요. 우유나 요거트와 갈면 좋습니다.']] },
+    w: { q: '지금 어떤 상태인가요', t: [['아직 단단해요', '신문지에 하나씩 싸서 바람 통하는 실온에 하루 이틀 두세요. 겹쳐 쌓지 않습니다.', 'e-peach4'], ['향이 올라와요', '가장 좋을 때입니다. 한 시간만 차게 했다가 바로 드세요.', 'e-peach5'], ['많이 물러졌어요', '껍질과 씨를 빼고 썰어 얼리세요. 우유나 요거트와 갈면 좋습니다.', 'e-peach6']] },
     box: ['받으시면 먼저 꺼내 주세요', '상자에 둔 채로 두면 눌린 쪽부터 무릅니다. 하나씩 꺼내 겹치지 않게 놓아 주세요.'], know: [['고르기', '꼭지 쪽까지 색이 고르게 돌고 향이 나는 것이 좋습니다. 눌러 보지 말고 향으로 고르세요.'], ['씻기', '흐르는 물에 솜털을 살살 문질러 씻습니다.']], warn: '복숭아 알레르기가 있으면 드시지 마세요. 솜털이 닿아 가려우면 물로 씻어 내세요.' },
-  마늘: { i: 'garlic', cut: 1, me: 'n-garlic', when: '보통 5~6월 수확', h: '걸어 두면<br>든든한 것', s: '한 접은 백 통입니다.', fact: [['거두는 때', '보통 5~6월'], ['고르기', '단단하고 쪽이 또렷한 것'], ['두는 곳', '바람 통하는 그늘에 걸어서']],
+  마늘: { i: 'garlic', say: '국, 무침, 구이에 빠지지 않습니다. 잘 말려 걸어 두면 하나씩 떼어 쓸 수 있습니다.', eat: [['통으로 굽기', '껍질째 윗부분만 조금 자르고 기름을 두른 뒤, 180도에서 40분쯤 말랑해질 때까지 굽습니다.', 'e-garlic1'], ['편으로 볶기', '얇게 썰어 찬 기름에 넣고 약한 불로 천천히 볶습니다. 노릇해지면 바로 건지세요. 더 두면 씁니다.', 'e-garlic2'], ['장아찌', '깐 마늘을 식초물에 며칠 담가 매운맛을 뺀 뒤, 간장과 식초, 설탕을 끓여 식힌 물에 담급니다. 냉장고에 두고 드세요.', 'e-garlic3']], cut: 1, me: 'n-garlic', when: '보통 5~6월 수확', h: '걸어 두면<br>든든한 것', s: '한 접은 백 통입니다.', fact: [['거두는 때', '보통 5~6월'], ['고르기', '단단하고 쪽이 또렷한 것'], ['두는 곳', '바람 통하는 그늘에 걸어서']],
     tip: ['통마늘은 바람 통하는 그늘에', '비닐에 담아 두면 습기가 찹니다. 망에 넣어 걸어 두는 쪽이 오래갑니다.'],
-    w: { q: '어디에 두실래요', t: [['베란다', '바람이 통하는 그늘에 걸어 두세요. 비닐에 넣어 두면 금방 싹이 나고 무릅니다.'], ['냉장고', '깐 마늘은 물기를 닦고, 키친타월을 깐 밀폐 용기에 담으세요. 타월이 젖으면 갈아 줍니다.'], ['냉동실', '다져서 봉투에 얇게 펴 얼리세요. 반쯤 얼었을 때 젓가락으로 금을 그어 두면 톡톡 떼어 씁니다.']] },
+    w: { q: '어디에 두실래요', t: [['베란다', '바람이 통하는 그늘에 걸어 두세요. 비닐에 넣어 두면 금방 싹이 나고 무릅니다.', 'e-garlic4'], ['냉장고', '깐 마늘은 물기를 닦고, 키친타월을 깐 밀폐 용기에 담으세요. 타월이 젖으면 갈아 줍니다.', 'e-garlic5'], ['냉동실', '다져서 봉투에 얇게 펴 얼리세요. 반쯤 얼었을 때 젓가락으로 금을 그어 두면 톡톡 떼어 씁니다.', 'e-garlic6']] },
     box: ['받으시면 상자는 열어 두세요', '닫힌 상자 안은 습기가 찹니다. 망이나 바구니로 옮겨 바람을 쐬어 주세요.'], know: [['쉽게 까기', '쪽을 떼어 미지근한 물에 잠깐 담갔다가 까면 껍질이 잘 벗겨집니다.'], ['싹이 나면', '싹을 떼고 드셔도 됩니다. 향은 조금 약해집니다.']], warn: '기름에 담근 생마늘은 실온에 두지 마세요. 식중독 위험이 있어 냉장하고 빨리 드셔야 합니다.' },
-  배: { i: 'pear', cut: 1, me: 'n-pear', when: '보통 9~10월', h: '한 입에<br>물이 가득', s: '두 손으로 받쳐 들어야 하는 크기입니다.', fact: [['제철', '보통 9~10월'], ['고르기', '묵직하고 껍질이 맑은 황갈색인 것'], ['두는 곳', '하나씩 종이에 싸서 냉장고']],
+  배: { i: 'pear', say: '물이 많고 시원합니다. 그냥 깎아 먹어도, 갈아서 고기에 넣어도 좋습니다.', cut: 1, me: 'n-pear', when: '보통 9~10월', h: '한 입에<br>물이 가득', s: '두 손으로 받쳐 들어야 하는 크기입니다.', fact: [['제철', '보통 9~10월'], ['고르기', '묵직하고 껍질이 맑은 황갈색인 것'], ['두는 곳', '하나씩 종이에 싸서 냉장고']],
     tip: ['사과와는 따로 두세요', '사과에서 나오는 에틸렌이 배를 빨리 무르게 합니다. 칸을 나눠 두는 것이 좋습니다.'],
-    w: { q: '배 한 개로 무엇을 할까요', t: [['그냥 먹기', '껍질 가까운 쪽이 답니다. 껍질은 얇게 깎고, 씨 둘레는 넉넉히 도려내세요.'], ['고기 재우기', '갈아서 양념에 넣으면 고기가 부드러워집니다. 오래 두면 흐물거리니 반나절을 넘기지 마세요.'], ['배숙', '윗부분을 뚜껑처럼 자르고 속을 파낸 뒤 생강 한 쪽과 꿀을 넣어 푹 찝니다.']] },
+    w: { q: '배 한 개로 무엇을 할까요', t: [['그냥 먹기', '껍질 가까운 쪽이 답니다. 껍질은 얇게 깎고, 씨 둘레는 넉넉히 도려내세요.', 'e-pear1'], ['고기 재우기', '갈아서 양념에 넣으면 고기가 부드러워집니다. 오래 두면 흐물거리니 반나절을 넘기지 마세요.', 'e-pear2'], ['배숙', '윗부분을 뚜껑처럼 자르고 속을 파낸 뒤 생강 한 쪽과 꿀을 넣어 푹 찝니다.', 'e-pear3']] },
     box: ['하나씩 다시 싸 두세요', '받은 뒤 종이나 키친타월로 하나씩 싸서 냉장고 채소 칸에 넣으면 오래갑니다.'], know: [['깎은 뒤', '설탕물이나 소금물에 잠깐 담그면 색이 덜 변합니다.'], ['남은 배', '갈아서 한 번 쓸 만큼씩 얼려 두면 불고기 할 때 편합니다.']], warn: '배숙에 넣는 꿀은 돌이 지나지 않은 아기에게 먹이지 마세요.' },
-  양파: { i: 'onion', cut: 1, me: 'n-onion', when: '보통 4~6월 수확', h: '껍질을 벗기면<br>매번 처음', s: '국에도 볶음에도 먼저 들어갑니다.', fact: [['거두는 때', '보통 4~6월'], ['고르기', '껍질이 바싹 마르고 목이 단단한 것'], ['두는 곳', '망에 넣어 바람 통하는 그늘']],
+  양파: { i: 'onion', say: '생으로는 맵고 익히면 답니다. 볶음, 국, 구이에 두루 들어갑니다.', eat: [['달게 볶기', '약한 불에서 갈색이 될 때까지 천천히 저으면 단맛이 진해집니다.', 'e-onion1'], ['굽기', '두툼하게 썰어 팬에 그대로 올려 굽고 소금을 조금 뿌립니다.', 'e-onion2'], ['장아찌', '한 입 크기로 썰어 담고, 간장과 식초, 설탕, 물을 같은 양으로 끓여 붓습니다. 식으면 냉장고에 두고 다음 날부터 드세요.', 'e-onion3']], cut: 1, me: 'n-onion', when: '보통 4~6월 수확', h: '껍질을 벗기면<br>매번 처음', s: '국에도 볶음에도 먼저 들어갑니다.', fact: [['거두는 때', '보통 4~6월'], ['고르기', '껍질이 바싹 마르고 목이 단단한 것'], ['두는 곳', '망에 넣어 바람 통하는 그늘']],
     tip: ['감자와는 따로 두세요', '같이 두면 서로 빨리 상합니다. 양파는 망에 넣어 걸어 두는 것이 가장 좋습니다.'],
-    w: { q: '눈물 덜 나게 써는 법', n: 1, t: [['차게 하기', '썰기 전에 냉장고에 30분쯤 넣어 두면 매운 기운이 덜 날립니다.'], ['잘 드는 칼', '무딘 칼은 양파를 으깨서 더 맵습니다. 칼을 갈고 단번에 써세요.'], ['뿌리는 마지막에', '뿌리 쪽을 남겨 두고 썰다가 맨 끝에 잘라 내세요.']] },
-    box: ['상자째 두지 마세요', '아래쪽부터 눌리고 습기가 찹니다. 망이나 바구니에 나눠 담아 주세요.'], know: [['자른 뒤', '랩으로 싸서 냉장고에 두고 며칠 안에 드세요.'], ['매울 때', '썰어서 찬물에 10분쯤 담그면 부드러워집니다.'], ['달게 볶기', '약한 불에서 갈색이 될 때까지 천천히 저으면 단맛이 진해집니다.']] },
-  사과: { i: 'apple', cut: 1, me: 'n-apple', when: '보통 9~11월', h: '깨무는<br>소리까지', s: '아침에 하나, 가방에 하나.', fact: [['제철', '보통 9~11월'], ['고르기', '묵직하고 꼭지가 마르지 않은 것'], ['두는 곳', '봉지에 담아 냉장고, 다른 과일과 따로']],
+    w: { q: '눈물 덜 나게 써는 법', n: 1, t: [['차게 하기', '썰기 전에 냉장고에 30분쯤 넣어 두면 매운 기운이 덜 날립니다.', 'e-onion4'], ['잘 드는 칼', '무딘 칼은 양파를 으깨서 더 맵습니다. 칼을 갈고 단번에 써세요.', 'e-onion5'], ['뿌리는 마지막에', '뿌리 쪽을 남겨 두고 썰다가 맨 끝에 잘라 내세요.', 'e-onion6']] },
+    box: ['상자째 두지 마세요', '아래쪽부터 눌리고 습기가 찹니다. 망이나 바구니에 나눠 담아 주세요.'], know: [['자른 뒤', '랩으로 싸서 냉장고에 두고 며칠 안에 드세요.'], ['매울 때', '썰어서 찬물에 10분쯤 담그면 부드러워집니다.'] ] },
+  사과: { i: 'apple', say: '아삭하게 그냥 먹고, 남으면 굽거나 잼으로 만듭니다.', cut: 1, me: 'n-apple', when: '보통 9~11월', h: '깨무는<br>소리까지', s: '아침에 하나, 가방에 하나.', fact: [['제철', '보통 9~11월'], ['고르기', '묵직하고 꼭지가 마르지 않은 것'], ['두는 곳', '봉지에 담아 냉장고, 다른 과일과 따로']],
     tip: ['혼자 두면 다 좋습니다', '사과는 에틸렌을 많이 내보냅니다. 봉지에 담아 묶어 두면 옆에 있는 과일이 덜 무릅니다.'],
-    w: { q: '오늘은 어떻게 드실래요', t: [['깎아 두기', '물 한 컵에 소금 한 꼬집을 풀어 1분만 담갔다 건지세요. 색이 덜 변합니다.'], ['굽기', '씨를 도려낸 자리에 버터와 계피를 조금 넣고, 180도에서 30분쯤 말랑해질 때까지 굽습니다.'], ['잼', '껍질 벗긴 사과 무게의 절반만큼 설탕을 넣고 약한 불에서 저어 줍니다. 레몬즙은 마지막에 넣습니다.']] },
+    w: { q: '오늘은 어떻게 드실래요', t: [['깎아 두기', '물 한 컵에 소금 한 꼬집을 풀어 1분만 담갔다 건지세요. 색이 덜 변합니다.', 'e-apple1'], ['굽기', '씨를 도려낸 자리에 버터와 계피를 조금 넣고, 180도에서 30분쯤 말랑해질 때까지 굽습니다.', 'e-apple2'], ['잼', '껍질 벗긴 사과 무게의 절반만큼 설탕을 넣고 약한 불에서 저어 줍니다. 레몬즙은 마지막에 넣습니다.', 'e-apple3']] },
     box: ['상한 것부터 골라내세요', '하나가 무르면 옆으로 번집니다. 받으시면 한 번씩 돌려 보고 넣어 주세요.'], know: [['껍질째', '흐르는 물에 문질러 씻으면 껍질째 드셔도 됩니다.'], ['겉이 미끌하면', '사과가 스스로 내는 왁스 성분일 수 있습니다. 씻어서 드시면 됩니다.']], warn: '씨는 먹지 말고 버려 주세요.' },
-  비파: { i: 'loquat', cut: 1, me: 'n-loquat', when: '보통 6월', h: '남쪽에서만<br>잠깐', s: '겨울에 꽃이 피고 초여름에 익습니다.', fact: [['제철', '보통 6월'], ['맛', '살구처럼 새콤하고 달콤합니다'], ['두는 곳', '서늘한 실온에서 이틀, 사흘']],
+  비파: { i: 'loquat', say: '따뜻한 남쪽에서 자라는 과일입니다. 나오는 때가 짧고 무르기 쉬워 제철에 드시는 것이 좋습니다.', eatT: '까서 먹는 법', cut: 1, me: 'n-loquat', when: '보통 6월', h: '남쪽에서만<br>잠깐', s: '겨울에 꽃이 피고 초여름에 익습니다.', fact: [['제철', '보통 6월'], ['맛', '살구처럼 새콤하고 달콤합니다'], ['두는 곳', '서늘한 실온에서 이틀, 사흘']],
     tip: ['껍질은 손으로 벗깁니다', '꼭지 반대쪽 배꼽에서 꼭지 쪽으로 당기면 바나나처럼 벗겨집니다. 칼이 필요 없습니다.'],
-    w: { q: '비파 까는 법', n: 1, t: [['배꼽 떼기', '꼭지 반대쪽 별 모양을 손톱으로 떼어 냅니다.'], ['껍질 벗기기', '그 자리에서 꼭지 쪽으로 얇게 당겨 벗깁니다.'], ['씨 빼기', '반으로 갈라 크고 매끈한 씨를 빼내고, 안쪽 얇은 막도 걷어 냅니다.']] },
+    w: { q: '비파 까는 법', n: 1, t: [['배꼽 떼기', '꼭지 반대쪽 별 모양을 손톱으로 떼어 냅니다.', 'e-loquat1'], ['껍질 벗기기', '그 자리에서 꼭지 쪽으로 얇게 당겨 벗깁니다.', 'e-loquat2'], ['씨 빼기', '반으로 갈라 크고 매끈한 씨를 빼내고, 안쪽 얇은 막도 걷어 냅니다.', 'e-loquat3']] },
     box: ['오래 두지 마세요', '멍이 잘 드는 과일입니다. 받으시면 겹치지 않게 펴 놓고 며칠 안에 드세요.'], know: [['색이 변하면', '벗겨 두면 금방 갈색이 됩니다. 먹기 직전에 까세요.'], ['솜털', '흐르는 물에 살살 문지르면 떨어집니다.'], ['많을 때', '씨를 빼고 설탕에 졸여 두면 요거트에 얹어 먹기 좋습니다.']], warn: '씨는 먹거나 달여 드시지 마세요. 몸에 해로운 성분이 들어 있습니다.' },
-  유자: { i: 'yuzu', me: 'c-yuja', scene: 'i-yuzu', h: '안개 걷힌 밭에서<br>오는 노란 것', s: '울퉁불퉁해도 향은 진합니다. 껍질째 다 씁니다.', tip: ['유자는 껍질째 씁니다', '향이 껍질에 모여 있습니다. 청도 차도 껍질을 얇게 썰어 함께 넣으세요.'], link: ['유자청 담그기', '/index.html?p=recipe'],
+  유자: { i: 'yuzu', big: 'd-yuja', say: '그냥 먹기에는 시고 씁니다. 껍질에 향이 모여 있어 청이나 차로 담가 드십니다.', eat: [['유자차', '유자청 두 숟가락에 뜨거운 물을 붓고 저어 드세요. 껍질까지 같이 드시면 됩니다.', 'e-yuzu1'], ['유자청', '씨를 빼고 껍질을 얇게 채 썰어, 같은 무게의 설탕에 버무려 병에 담습니다.', 'e-yuzu2'], ['껍질 한 꼬집', '곱게 썬 껍질을 생선구이나 맑은 국에 조금 올리면 향이 살아납니다.', 'e-yuzu3']], pics: ['c-yuja', 'd-yuja', 'r-yuja', 'b-winter'], me: 'c-yuja', scene: 'i-yuzu', h: '안개 걷힌 밭에서<br>오는 노란 것', s: '울퉁불퉁해도 향은 진합니다. 껍질째 다 씁니다.', tip: ['유자는 껍질째 씁니다', '향이 껍질에 모여 있습니다. 청도 차도 껍질을 얇게 썰어 함께 넣으세요.'], link: ['유자청 담그기', '/index.html?p=recipe'],
     w: { q: '유자가 얼마나 있으세요', r: [1, 10, 2], f: function (v) { var k = v * .5; return '유자 <b>' + (k < 1 ? '500g' : k + 'kg') + '</b>이면 설탕도 같은 무게, 500ml 병 <b>약 ' + Math.ceil(k * 1.6 / .5) + '개</b>'; } },
     know: [['고르기', '묵직하고 향이 진한 것이 좋습니다. 겉이 울퉁불퉁한 것은 괜찮습니다.'], ['보관', '하나씩 종이에 싸서 냉장고에 둡니다. 오래 두려면 껍질을 썰어 얼리세요.']] },
-  석류: { i: 'pome', me: 'c-pome', scene: 'branch', h: '다 익으면<br>저절로 벌어집니다', s: '가을 햇볕을 다 먹고 나서야 속을 보여 줍니다.', tip: ['뒤집어서 두드리세요', '반으로 갈라 뒤집어 들고 숟가락으로 두드리면 알이 톡톡 떨어집니다.'],
+  석류: { i: 'pome', say: '알을 떼어 그냥 드시거나 즙을 냅니다. 새콤한 맛이 먼저 오고 단맛이 뒤에 남습니다.', eatT: '알 꺼내 먹는 법', pics: ['c-pome', 'branch', 'b-autumn'], me: 'c-pome', scene: 'branch', h: '다 익으면<br>저절로 벌어집니다', s: '가을 햇볕을 다 먹고 나서야 속을 보여 줍니다.', tip: ['뒤집어서 두드리세요', '반으로 갈라 뒤집어 들고 숟가락으로 두드리면 알이 톡톡 떨어집니다.'],
     w: { q: '손 안 물들이고 까는 법', n: 1, t: [['꼭지 도려내기', '왕관처럼 생긴 쪽을 뚜껑 따듯 얕게 잘라 냅니다. 깊이 넣으면 알이 터집니다.', 'p1'], ['골 따라 칼집', '속에 보이는 흰 막을 따라 껍질에만 칼집을 냅니다.', 'p2'], ['꽃처럼 벌리기', '두 손으로 천천히 벌리면 칸칸이 갈라집니다. 물 담은 그릇 안에서 하면 튀지 않아요.', 'p3'], ['알 털어 내기', '뒤집어 껍질을 톡톡 두드리면 알이 떨어집니다. 흰 막은 물에 뜨니 걷어 내세요.', 'p4']] },
     know: [['고르기', '묵직하고 껍질이 팽팽한 것이 즙이 많습니다.'], ['보관', '통째로는 서늘한 곳이나 냉장고에, 알은 떼어 얼려도 좋습니다.']] },
-  찹쌀: { i: 'rice', me: 'p-rice', scene: 'field', wide: 1, h: '한 솥 가득<br>찰진 가을', s: '밥에 한 줌만 섞어도 달라집니다.', tip: ['물은 적게 잡으세요', '찹쌀은 미리 불리고, 멥쌀밥보다 물을 적게 잡으면 질지 않습니다.'],
+  찹쌀: { i: 'rice', say: '찰기가 많은 쌀입니다. 찰밥, 떡, 죽에 쓰고 평소 밥에 조금 섞어도 좋습니다.', pics: ['p-rice', 'b-autumn'], me: 'p-rice', scene: 'field', wide: 1, h: '한 솥 가득<br>찰진 가을', s: '밥에 한 줌만 섞어도 달라집니다.', tip: ['물은 적게 잡으세요', '찹쌀은 미리 불리고, 멥쌀밥보다 물을 적게 잡으면 질지 않습니다.'],
     w: { q: '무엇을 해 드실래요', t: [['찰밥', '찹쌀은 미리 불리고 팥은 따로 삶아 둡니다. 멥쌀밥보다 물을 적게 잡으세요. 팥 삶은 물로 지으면 색이 곱습니다.', 'd1'], ['인절미', '불린 찹쌀을 푹 쪄서 뜨거울 때 찧습니다. 손에 소금물을 묻히면 덜 붙어요. 콩고물은 먹기 직전에 묻힙니다.', 'd2'], ['약밥', '찐 찹쌀에 간장, 흑설탕, 참기름을 버무리고 밤과 대추를 넣어 한 번 더 찝니다. 식으면 네모나게 썹니다.', 'd3'], ['찹쌀죽', '불린 찹쌀을 거칠게 갈아 약한 불에서 천천히 저어 줍니다.', 'd4']] },
     know: [['보관', '밀폐 용기에 담아 서늘한 곳이나 냉장고에 둡니다.']] },
-  김: { i: 'gim', me: 'c-gim', scene: 'racks', wide: 1, h: '바다를<br>한 장씩', s: '한 톳은 백 장입니다. 그림은 옛 방식으로 김을 말리는 풍경입니다.', tip: ['마른 김은 냉동실로', '봉지를 꼭 닫아 얼려 두세요. 쉽게 눅눅해지지 않고, 꺼내서 바로 구우면 됩니다.'],
+  김: { i: 'gim', say: '구워서 밥을 싸 먹고, 국에 넣거나 무쳐 먹기도 합니다.', eat: [['굽기', '마른 팬을 약한 불에 달궈 한 장씩 앞뒤로 살짝 굽습니다. 초록빛이 돌면 됩니다.', 'e-gim1'], ['싸 먹기', '구운 김에 따뜻한 밥을 얹고 간장을 조금 찍습니다.', 'e-gim2'], ['김국', '맑은 국물이 끓으면 구운 김을 부수어 넣고 달걀을 풀어 줍니다.', 'e-gim3']], pics: ['c-gim', 'd-sea'], me: 'c-gim', scene: 'racks', wide: 1, h: '바다를<br>한 장씩', s: '한 톳은 백 장입니다.', tip: ['마른 김은 냉동실로', '봉지를 꼭 닫아 얼려 두세요. 쉽게 눅눅해지지 않고, 꺼내서 바로 구우면 됩니다.'],
     w: { q: '하루에 몇 장씩 드세요', r: [1, 20, 6], f: function (v) { return '하루 <b>' + v + '장</b>이면 한 톳으로 <b>' + Math.floor(100 / v) + '일</b>'; } },
     know: [['보관', '습기를 피해 밀봉하고, 오래 두려면 냉동실에 넣습니다.'], ['눅눅해지면', '마른 팬이나 약한 불에 살짝 구우면 다시 바삭해집니다.']] },
-  미역: { i: 'miyeok', me: 'p-miyeok', scene: 'sea', h: '줄에 매달려<br>자란 것', s: '바닷속으로 자라서, 국그릇에서 다시 펴집니다.', tip: ['적다 싶게 불리세요', '물을 먹으면 열 배 안팎으로 늘어납니다. 양을 적게 잡고 시작하세요.'],
+  미역: { i: 'miyeok', say: '말린 미역은 물에 불리면 크게 늘어납니다. 국, 무침, 냉국에 두루 씁니다.', eat: [['미역국', '불린 미역을 참기름에 볶다가 한우 양지와 물을 넣고 오래 끓입니다. 간은 국간장으로 마지막에 합니다.', 'e-miyeok1'], ['초무침', '불린 미역을 살짝 데쳐 찬물에 헹구고, 오이와 함께 식초와 설탕으로 무칩니다.', 'e-miyeok2'], ['냉국', '찬물에 식초와 국간장으로 간하고, 데친 미역과 오이를 넣어 얼음을 띄웁니다.', 'e-miyeok3']], pics: ['p-miyeok', 'sea'], me: 'p-miyeok', scene: 'sea', h: '줄에 매달려<br>자란 것', s: '바닷속으로 자라서, 국그릇에서 다시 펴집니다.', tip: ['적다 싶게 불리세요', '물을 먹으면 열 배 안팎으로 늘어납니다. 양을 적게 잡고 시작하세요.'],
     w: { q: '몇 분이 드세요', r: [1, 8, 4], f: function (v) { return '<b>' + v + '명</b>이면 마른 미역 <b>' + v * 5 + 'g</b>쯤 불리세요'; } },
     know: [['불리기', '찬물에 담가 부드러워지면 여러 번 헹굽니다.'], ['보관', '마른 상태로 밀봉해 서늘하고 어두운 곳에 둡니다.'], ['어울리는 것', '한우 양지를 넣고 오래 끓이면 국물이 깊어집니다.']] },
-  한우: { i: 'beef', me: 'hanwoo', scene: 'i-beef', h: '어느 부위로<br>드릴까요', s: '받은 날 드시는 게 가장 좋습니다.', tip: ['굽기 전에 물기부터', '키친타월로 겉의 물기를 닦고 구우세요. 겉이 노릇하게 잘 구워집니다.'],
-    w: { q: '부위마다 이렇게 드세요', t: [['등심', '기름과 살이 고르게 섞여 굽는 향이 진합니다. 소금만으로 충분합니다.'], ['채끝', '결이 곧고 두툼하게 썰기 좋아 스테이크로 즐겨 드십니다.'], ['안심', '기름이 적고 부드럽습니다. 아이나 어르신 상에 어울립니다.'], ['양지', '오래 끓일수록 국물이 깊어집니다. 미역국에 넣어 보세요.'], ['불고기', '얇게 썰어 볶음이나 전골로 드세요. 양념은 재우기 직전에 하는 편이 좋습니다.']] },
+  한우: { i: 'beef', say: '부위마다 굽는 법과 맛이 다릅니다. 무엇을 해 드실지 먼저 정하고 고르시면 쉽습니다.', eatT: '부위마다 먹는 법', pics: ['hanwoo', 'd-barn'], me: 'hanwoo', scene: 'i-beef', h: '어느 부위로<br>드릴까요', s: '받은 날 드시는 게 가장 좋습니다.', tip: ['굽기 전에 물기부터', '키친타월로 겉의 물기를 닦고 구우세요. 겉이 노릇하게 잘 구워집니다.'],
+    w: { q: '부위마다 이렇게 드세요', t: [['등심', '기름과 살이 고르게 섞여 굽는 향이 진합니다. 소금만으로 충분합니다.', 'e-beef1'], ['채끝', '결이 곧고 두툼하게 썰기 좋아 스테이크로 즐겨 드십니다.', 'e-beef2'], ['안심', '기름이 적고 부드럽습니다. 아이나 어르신 상에 어울립니다.', 'e-beef3'], ['양지', '오래 끓일수록 국물이 깊어집니다. 미역국에 넣어 보세요.', 'e-beef4'], ['불고기', '얇게 썰어 볶음이나 전골로 드세요. 양념은 재우기 직전에 하는 편이 좋습니다.', 'e-beef5']] },
     know: [['보관', '받으면 바로 냉장하고, 며칠 안에 못 드시면 한 번 먹을 만큼 나눠 얼립니다.'], ['녹일 때', '냉장고에서 천천히 녹이세요. 실온에 오래 두지 않습니다.']] }
 };
 /* 기본 디자인의 영어 단추를 우리말로 */
