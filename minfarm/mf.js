@@ -10,7 +10,9 @@ var SET = {
      비워 두면 상품 이름으로 찾아서 보여 줍니다. */
   분류: { 전체: '', 복숭아: '', 마늘: '', 배: '', 양파: '', 사과: '', 비파: '', 유자: '', 석류: '', 찹쌀: '', 김: '', 미역: '', 한우: '', 박스: '' },
   /* 주소를 넣으면 메뉴와 아래쪽에 나타납니다. 예: 'https://www.youtube.com/@이름' */
-  유튜브: '', 인스타그램: '', 블로그: '', 카카오톡: '',
+  유튜브: '', 인스타그램: '', 블로그: 'https://minanfarm.tistory.com', 카카오톡: '',
+  /* 첫 화면 열두 달. 달: [큰 글, 작은 글, 사진]. 적지 않은 달은 제철 표를 보고 저절로 채웁니다 */
+  첫화면: {},
   /* 다큐 영상 번호. 유튜브 주소에서 v= 뒤의 글자입니다. 예: 'dQw4w9WgXcQ' */
   다큐영상: '',
   /* 쇼츠 주소. 유튜브에 올린 뒤 번호와 제목을 적으면 '고흥' 칸에 나타납니다. 예: [['abc123', '유자 고르는 법']] */
@@ -34,7 +36,7 @@ var SET = {
 };
 
 var me = D.currentScript, base = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '/web/upload/minfarm/';
-var ver = '?v=12';
+var ver = '?v=13';
 var MF = W.MF = { base: base, set: SET, vids: {} };
 var H = D.documentElement, P = location.pathname.replace(/\/{2,}/g, '/');
 var PV = (P.match(/^(\/shop\d+)?\/skin-[^\/]+/) || [''])[0]; if (PV) P = P.slice(PV.length) || '/'; /* 관리자 미리보기 주소에서도 똑같이 */
@@ -111,7 +113,7 @@ var S = MF.story = function (p) { return '/index.html?p=' + p; };
 /* ── 위 메뉴 ── */
 function header() {
   if (first('.mfh')) return;
-  var nav = [['일상', S('day')], ['고흥', S('goheung')], ['먹거리', MF.shop(), 'data-shop'], ['계절 박스', S('box')], ['민앤팜', S('about')]];
+  var nav = [['먹거리', MF.shop(), 'data-shop'], ['계절 박스', S('box')], ['고흥', S('goheung')], ['일상', S('day')], ['민앤팜', S('about')]];
   var q = PG ? S(PG) : P + location.search, li = nav.map(function (n) { return '<a href="' + n[1] + '" ' + (n[2] || '') + (q === n[1] ? ' aria-current="page"' : '') + '>' + n[0] + '</a>'; }).join('');
   var h = D.createElement('header'); h.className = 'mfh';
   h.innerHTML = '<a class="mf-skip" href="#contents">본문 바로가기</a><button type="button" class="mfh-m" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mf-draw">' + I.menu + '</button>' +
@@ -442,13 +444,12 @@ MF.edit = function (text) {
     var name = S0.이름.replace(/\s/g, ''), L = {}; S0.줄.forEach(function (x) { (L[x[0]] = L[x[0]] || []).push(x[1]); });
     var list = function (k) { return (L[k] || []).filter(some); }, one = function (k) { return L[k][0].join(' | '); };
     if (name === '기본') {
-      ['유튜브', '인스타그램', '블로그', '카카오톡'].forEach(function (k) { if (L[k]) SET[k] = http(one(k)); });
+      ['유튜브', '인스타그램', '블로그', '카카오톡'].forEach(function (k) { if (L[k] && (one(k) || k !== '블로그')) SET[k] = http(one(k)); });
+      for (var fm = 1; fm <= 12; fm++) if (L['첫화면' + fm + '월']) SET.첫화면[fm] = L['첫화면' + fm + '월'][0];
       ['다큐영상', '모델표시', '빈상자', '준비중'].forEach(function (k) { if (L[k] && (one(k) || k === '다큐영상')) SET[k] = one(k); });
       if (L.감출상품) SET.감출상품 = one('감출상품').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
       if (L.쇼츠) SET.쇼츠 = list('쇼츠').map(function (x) { return [x[0], x[1] || '']; });
       if (L.포인트색 && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(one('포인트색'))) H.style.setProperty('--y', one('포인트색'));
-      var h1 = first('#mf-h1'), p = h1 && h1.parentNode.querySelector('p');
-      if (h1 && L.첫화면제목 && one('첫화면제목')) h1.innerHTML = one('첫화면제목').replace(/\s*\/\s*/g, '<br>'); if (p && L.첫화면글) p.innerHTML = one('첫화면글');
       return;
     }
     if (name === '제철') { for (var m = 1; m <= 12; m++) if (L[m + '월']) SET.제철[m] = one(m + '월'); return; }
