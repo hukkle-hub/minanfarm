@@ -10,34 +10,56 @@ var home = $('#mf-home'), SET = MF.set, STO = MF.story, NOW = MF.month;
 var el = function (tag, cls, h) { var x = D.createElement(tag); x.className = cls; x.innerHTML = h; return x; };
 var bat = function (w) { var c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c % 28 > 0; };
 /* 달마다 앞에 세울 먹거리. 제철 표에 없으면 표의 첫 번째 것이 나옵니다 */
-var PICK = { 1: '김', 2: '미역', 3: '미역', 4: '양파', 5: '마늘', 6: '비파', 7: '복숭아', 8: '복숭아', 9: '배', 10: '석류', 11: '사과', 12: '유자' };
+var PICK = { 1: '김', 2: '미역', 3: '미역', 4: '양파', 5: '마늘', 6: '비파', 7: '복숭아', 8: '복숭아', 9: '배', 10: '석류', 11: '유자', 12: '유자' };
+/* 상품 표에 없는 먹거리를 앞에 세울 때. 달: [이름, 사진]. 제철 표에서 그 달을 고치면 표를 따릅니다 */
+var MORE = { 8: ['햅쌀', 'x-rice', '복숭아'] }, MSHOT = { 11: ['d-yuja', 'x-yuzu'] };
 /* 먹거리마다 [열렸을 때, 틈으로 보일 때] 사진 */
 var SHOT = { 유자: ['hero', 'x-yuzu'], 김: ['c-gim', 'x-gim'], 미역: ['x-miyeok', 'x-miyeok'], 양파: ['x-onion', 'x-onion'], 마늘: ['c-garlic', 'x-garlic'], 비파: ['x-loquat', 'x-loquat'], 복숭아: ['n-peach', 'x-peach'], 배: ['n-pear', 'x-pear'], 석류: ['c-pome', 'x-pome'], 사과: ['n-apple', 'x-apple'], 찹쌀: ['x-rice', 'x-rice'] };
 var LINE = { 유자: '청으로도 차로도 좋아요.' };
 function month(m) {
+  if (MORE[m] && SET.제철[m] === MORE[m][2]) return ['', MORE[m][0]];
   var L = (SET.제철[m] || '').split(',').map(function (t) { t = t.trim(); return [MF.which(t), t]; }).filter(function (x) { return x[0] && !MF.items[x[0]].off; });
   return L.filter(function (x) { return x[0] === PICK[m]; })[0] || L[0];
 }
-var year = el('section', 'mfyr', ''); year.setAttribute('aria-label', '열두 달 먹거리');
+/* 그 달의 고흥 축제 */
+var DAY = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+var when = function (f) { return f[4] && DAY <= f[4] ? f[3] : f[1] || ''; }, plain = function (f) { return f[0].replace(/\//g, ' ').replace('바다 불꽃', '바다불꽃').replace('고흥 유자축제', '고흥유자축제'); };
+/* 이번 달에 이미 끝난 축제는 뺍니다. 날짜가 'O월 O일'로 끝날 때만 압니다 */
+var gone = function (f, m) { var d = (f[3] || f[1] || '').match(/(\d+)일$/); return m === NOW && !!d && +DAY.slice(8) > +d[1]; };
+function feasts(m) { return (SET.축제[m] || []).filter(function (f) { return !gone(f, m); }); }
+function fest(F) { return F.length ? '<ul class="f">' + F.map(function (f) { return '<li><b>' + plain(f) + '</b><span>' + when(f) + (f[2] ? ', ' + f[2] : '') + '</span></li>'; }).join('') + '</ul>' : ''; }
+/* 축제가 주인공인 달 */
+function feast(m, n, F, x, thin) {
+  var f = F[0], p = f[6], art = /^(불꽃|등불)$/.test(p), T = m === NOW ? 'h1' : 'h2', k = x[1], X = MF.items[k];
+  return '<div class="mfyr-p z' + (/^k-/.test(p) ? ' k' : '') + '" style="--n:' + n + '"><img class="s" src="' + MF.src(thin) + '" alt=""><div class="b">' + (art ? '<canvas data-fest="' + p + '" role="img" aria-label="' + plain(f) + '"></canvas>' : '<img data-src="' + MF.src(p) + '" alt="' + plain(f) + '">') + '</div>' +
+    '<button type="button" class="f" aria-label="' + m + '월 ' + plain(f) + ' 보기"><i>' + m + '</i></button>' +
+    '<div class="t"><p class="d">' + when(f) + '</p><' + T + '>' + f[0].replace(/\//g, '<br>') + '</' + T + '><p>' + (f[5] ? f[5] + '<br>' : '') + f[2] + '</p>' + fest(F.slice(1)) + '<a class="mf-btn w" href="' + (k ? STO('item&k=' + X.i) : MF.shop()) + '">' + m + '월 먹거리, ' + x[2] + '</a></div>' +
+    (/^k-/.test(p) ? '<span class="ai">사진 ⓒ한국관광콘텐츠랩</span>' : /^d-/.test(p) ? '<span class="ai">' + SET.모델표시 + ' 민</span>' : '') + '</div>';
+}
+var year = el('section', 'mfyr', ''); year.setAttribute('aria-label', '열두 달 먹거리와 축제');
 var six = [], was = '';
 for (var q = 0; q < 12; q++) { var m = (NOW - 1 + q) % 12 + 1, it = month(m); if (it) { six.push([m, it[0], it[1], was === it[0]]); was = it[0]; } }
 year.style.setProperty('--c', six.length);
 year.innerHTML = six.map(function (x, n) {
-  var m = x[0], k = x[1], X = MF.items[k], E = SET.첫화면[m] || [], now = m === NOW, P = SHOT[k] || [MF.face(k), MF.face(k)], big = x[3] && k === '미역' ? 'p-miyeok' : P[0], thin = x[3] && k === '미역' ? 'p-miyeok' : P[1];
+  var m = x[0], k = x[1], X = MF.items[k] || {}, E = SET.첫화면[m] || [], now = m === NOW, P = !k ? [MORE[m][1], MORE[m][1]] : MSHOT[m] || SHOT[k] || [MF.face(k), MF.face(k)], big = x[3] && k === '미역' ? 'p-miyeok' : P[0], thin = x[3] && k === '미역' ? 'p-miyeok' : P[1];
+  var FS = feasts(m), big1 = FS.filter(function (f) { return f[6] && /월/.test(when(f)); })[0];
+  if (big1 && !E[0]) return feast(m, n, [big1].concat(FS.filter(function (f) { return f !== big1; })), x, thin);
+  if (!FS.length && now) FS = feasts(NOW % 12 + 1); /* 이번 달에 없으면 다음 달 축제를 미리 */
   if (E[2]) big = thin = E[2]; else if (X.pics && MF.own(X.pics[0])) big = thin = X.pics[0];
   var h = E[0] || (now ? '지금은 ' + x[2] + ' 철이에요' : x[2] + (bat(x[2]) ? '이 ' : '가 ') + (x[3] ? '이어져요' : '나와요')), s = E[1] || (now ? LINE[k] || X.s || '' : SET.준비중 + '.');
   var vid = now && big === 'hero', T = now ? 'h1' : 'h2';
   return '<div class="mfyr-p' + (big === 'hero' ? ' h' : '') + (x[3] ? ' r' : '') + '" style="--n:' + n + '"><img class="s" src="' + MF.src(thin) + '" alt=""' + (n > 5 && tall ? ' loading="lazy"' : '') + '>' +
     '<div class="b">' + (vid ? '<video id="mf-hv" muted loop playsinline preload="none" aria-label="유자를 손에 든 단발머리 모델 민"></video>' : '<img data-src="' + MF.src(big) + '" alt="' + x[2] + '">') + '</div>' +
     '<button type="button" aria-label="' + m + '월 ' + x[2] + ' 보기"><i>' + m + '</i></button>' +
-    '<div class="t"><p class="n"><b>' + m + '</b>월</p><' + T + '>' + h + '</' + T + '><p>' + s + '</p><a class="mf-btn w" href="' + STO('item&k=' + X.i) + '">' + x[2] + ' 보기</a></div>' +
-    (/^(hero|n-|c-)/.test(big) ? '<span class="ai">' + SET.모델표시 + ' 민</span>' : '') + (vid ? '<button type="button" id="mf-hb"></button>' : '') + '</div>';
+    '<div class="t"><p class="n"><b>' + m + '</b>월</p><' + T + '>' + h + '</' + T + '><p>' + s + '</p>' + fest(FS) + '<a class="mf-btn w" href="' + (k ? STO('item&k=' + X.i) + '">' + x[2] : MF.shop() + '">먹거리') + ' 보기</a></div>' +
+    (/^(hero|n-|c-|d-)/.test(big) ? '<span class="ai">' + SET.모델표시 + ' 민</span>' : '') + (vid ? '<button type="button" id="mf-hb"></button>' : '') + '</div>';
 }).join('');
 var months = all('.mfyr-p', year), old = $('.mfv');
 function openMonth(n) {
   months.forEach(function (p, k) {
     var on = k === n, i = p.querySelector('.b img'), b = p.querySelector('button'); p.classList.toggle('on', on); b.setAttribute('aria-expanded', on); b.tabIndex = on ? -1 : 0;
     if (on && i && !i.src) i.src = i.dataset.src;
+    var c = p.querySelector('canvas'); if (on && c) { if (MF.fest) MF.fest(c); else MF.js('mf-fest.js', function () { MF.fest(c); }); }
   });
   if (v) { if (n) v.pause(); else if (v.src && !MF.calm) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
 }
@@ -50,10 +72,12 @@ if (v) {
   var sync = function () { b.innerHTML = v.paused ? I.play : I.pause; b.setAttribute('aria-label', v.paused ? '영상 재생' : '영상 멈추기'); };
   v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
   b.onclick = function () { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); };
-  var go = function () { MF.js(tall ? 'v-herom.js' : 'v-hero.js'); };
+  var go = function () { if (months[0].className.indexOf('on') < 0) { b.closest('.mfyr-p').querySelector('button').addEventListener('click', go2, { once: true }); return; } go2(); }, go2 = function () { MF.js(tall ? 'v-herom.js' : 'v-hero.js'); };
   if (D.readyState === 'complete') go(); else W.addEventListener('load', go);
 }
-openMonth(0);
+/* 다음 달 축제가 이레 안으로 다가오면 그 달을 먼저 펼칩니다 */
+var soon = feasts(NOW % 12 + 1).some(function (f) { var d = when(f).match(/(\d+)일$/), a = new Date(DAY); return d && f[1] && (Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, +d[1]) - a) / 864e5 <= 7; });
+openMonth(soon && six.length > 1 ? 1 : 0);
 months.forEach(function (p, n) { p.querySelector('button').onclick = function () { openMonth(n); }; });
 
 /* 고흥 먹거리: 지금 나는 것부터 가까운 달 순서 */
