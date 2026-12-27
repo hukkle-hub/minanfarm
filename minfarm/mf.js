@@ -115,7 +115,7 @@ function header() {
   var q = PG ? S(PG) : P + location.search, li = nav.map(function (n) { return '<a href="' + n[1] + '" ' + (n[2] || '') + (q === n[1] ? ' aria-current="page"' : '') + '>' + n[0] + '</a>'; }).join('');
   var h = D.createElement('header'); h.className = 'mfh';
   h.innerHTML = '<a class="mf-skip" href="#contents">본문 바로가기</a><button type="button" class="mfh-m" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mf-draw">' + I.menu + '</button>' +
-    '<nav class="mfh-n" aria-label="주요 메뉴">' + li + '</nav><a class="mfh-l" href="/" aria-label="민앤팜 처음으로">MIN&amp;FARM</a>' +
+    '<nav class="mfh-n" aria-label="주요 메뉴">' + li + '</nav><a class="mfh-l" href="/" aria-label="민앤팜 처음으로"><img src="' + base + 'ear-w.webp" alt="" width="34" height="33"><span>minanfarm</span></a>' +
     '<div class="mfh-r"><button type="button" class="mfh-s" aria-label="찾기" aria-expanded="false" aria-controls="mf-find">' + I.find + '</button><a href="/myshop/index.html" class="mfh-u" aria-label="내 곳간">' + I.user + '</a>' +
     '<a href="/order/basket.html" class="mfh-b" aria-label="장바구니">' + I.bag + '<span class="mfh-c EC-Layout-Basket-count"></span></a></div>' +
     '<form id="mf-find" class="mfh-f" action="/product/search.html" method="get" role="search" hidden><label for="mf-q">무엇을 찾으세요</label><input id="mf-q" name="keyword" type="search" autocomplete="off" placeholder="유자, 김, 석류"><button type="submit">찾기</button></form>';
@@ -139,7 +139,7 @@ function footer() {
   var sns = [['유튜브', SET.유튜브], ['인스타그램', SET.인스타그램], ['블로그', SET.블로그], ['카카오톡 문의', SET.카카오톡]].filter(function (x) { return x[1]; });
   function col(t, a) { return '<div><h2>' + t + '</h2>' + a.map(function (x) { return '<a href="' + x[1] + '"' + (/^http/.test(x[1]) ? ' target="_blank" rel="noopener"' : '') + (x[2] || '') + '>' + x[0] + '</a>'; }).join('') + '</div>'; }
   var f = D.createElement('div'); f.className = 'mff';
-  f.innerHTML = '<p class="mff-l">MIN&amp;FARM</p>' + col('먹거리', [['스토어', MF.shop(), ' data-shop'], ['계절 박스', S('box')]].concat(MF.items.한우.off ? [] : [['한우', MF.go('한우')]])) +
+  f.innerHTML = '<p class="mff-l"><img src="' + base + 'logo-w.webp" alt="MIN AND THE FARM" width="150" height="110"><span>minanfarm</span></p>' + col('먹거리', [['스토어', MF.shop(), ' data-shop'], ['계절 박스', S('box')]].concat(MF.items.한우.off ? [] : [['한우', MF.go('한우')]])) +
     col('이야기', [['농부의 하루', S('day')], ['이웃 농가', MF.kind('이웃 농가')], ['숨은 명소', MF.kind('숨은 명소')], ['고흥 칼럼', MF.kind('고흥 칼럼')], ['유자청 담그기', S('recipe')]]) +
     col('민앤팜', [['소개', S('about')], ['내 곳간', '/myshop/index.html'], ['공지사항', '/board/free/list.html?board_no=1'], ['고객센터', '/board/index.html'], ['주문조회', '/myshop/order/list.html']]) + (sns.length ? col('밖에서', sns) : '');
   var o = first('#footer'); if (o) o.parentNode.insertBefore(f, o); else D.body.appendChild(f);
