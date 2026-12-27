@@ -504,3 +504,7 @@ a:hover .ci img{transform:scale(1.035)}
   .by{display:block}.by>div{margin-top:36px;gap:20px}.by img{width:96px;height:96px}.w4{display:flex!important;flex-direction:column-reverse;align-items:stretch}.w4 .wt{padding-top:24px}
 }
 .em{color:#000;background:var(--paper)}.em::after{display:none!important}.em img{opacity:.55}.em .bt{border-color:#000;color:#000}.em .bt:hover{background:#000;color:#fff}
+
+/* 쪽이 하나면 번호를 숨기고, 좁은 화면의 빈 목록은 글자를 그림 위쪽에 둡니다 */
+.pgn[hidden]{display:none}
+@media(max-width:900px){.em{justify-content:flex-start!important;padding-top:44px!important;min-height:0!important}.em img{position:static!important;order:9;width:100%!important;height:auto!important;aspect-ratio:4/3;object-fit:cover;object-position:50% 70%;margin-top:36px}}

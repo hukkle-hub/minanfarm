@@ -126,7 +126,7 @@ safe(function(){
   if(a.length&&b.length)b.forEach(function(x){x.classList.add('dup')});
   else if(b.length)L.classList.add('alt');
   if(B.id==='tt-body-index'&&!a.length&&!b.length&&!$('.nt',L)){var n=$('.new',L);if(n)n.remove()}
-  $$('.pgn .n').forEach(function(x){if($('.selected',x)||x.classList.contains('selected')){x.classList.add('sel');x.setAttribute('aria-current','page')}});
+  if($$('.pgn .n').length<2)$$('.pgn').forEach(function(x){x.hidden=true});$$('.pgn .n').forEach(function(x){if($('.selected',x)||x.classList.contains('selected')){x.classList.add('sel');x.setAttribute('aria-current','page')}});
   thumbs(L);
 });
 
@@ -164,7 +164,7 @@ safe(function(){
   $$('table',C).forEach(function(t){var w=D.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t)});
 
   /* 읽는 시간: 1분에 500자 */
-  var len=C.textContent.replace(/\s+/g,'').length;if(len>500&&part!=='vlog')$('#rt').textContent='읽는 데 '+Math.max(1,Math.round(len/500))+'분';
+  var cp=C.cloneNode(true);$$('style,script,noscript,template,svg',cp).forEach(function(x){x.parentNode.removeChild(x)});var len=cp.textContent.replace(/\s+/g,'').length;if(len>500&&part!=='vlog')$('#rt').textContent='읽는 데 '+Math.max(1,Math.round(len/500))+'분';
 
   /* 차례 */
   var hs=$$('h2,h3',C).filter(function(h){return h.textContent.trim()});
