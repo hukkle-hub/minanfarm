@@ -20,7 +20,7 @@ var TOP=`
 <nav class="hd-nav" aria-label="주 메뉴"><a href="/category/일상" data-nav="vlog">일상</a><a href="/category/이웃 농가" data-nav="farm">이웃 농가</a><a href="/category/숨은 명소" data-nav="spot">숨은 명소</a><a href="/category/고흥 칼럼" data-nav="column">고흥 칼럼</a></nav>
 <button class="ic hd-menu" type="button" id="menuOpen" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
 <a class="logo" href="/"><img src="{B}ear-b.png" alt="" width="34" height="33"><span>minanfarm</span></a><div class="hd-r">
-<a class="hd-shop" href="https://minanfarm.cafe24.com/" target="_blank" rel="noopener">쇼핑몰</a>
+<a class="hd-shop" href="https://minanfarm.com/" target="_blank" rel="noopener">쇼핑몰</a>
 <button class="ic" type="button" id="searchOpen" aria-label="검색 열기" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button></div>
 `;
 var SEARCH=`
@@ -29,7 +29,7 @@ var SEARCH=`
 `;
 var MENU=`
 <button class="ic ov-x" type="button" data-close aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-<nav class="mn-a" aria-label="전체 메뉴"><a href="/category/일상">일상</a><a href="/category/이웃 농가">이웃 농가</a><a href="/category/숨은 명소">숨은 명소</a><a href="/category/고흥 칼럼">고흥 칼럼</a><a href="https://minanfarm.cafe24.com/" target="_blank" rel="noopener">쇼핑몰</a></nav>
+<nav class="mn-a" aria-label="전체 메뉴"><a href="/category/일상">일상</a><a href="/category/이웃 농가">이웃 농가</a><a href="/category/숨은 명소">숨은 명소</a><a href="/category/고흥 칼럼">고흥 칼럼</a><a href="https://minanfarm.com/" target="_blank" rel="noopener">쇼핑몰</a></nav>
 `;
 var HOME=`
 <section class="cv" aria-label="첫 화면">
@@ -58,7 +58,7 @@ var FOOT=`
 <div class="ft-c">
 <p><b>이야기</b><a href="/category/일상">일상</a><a href="/category/이웃 농가">이웃 농가</a><a href="/category/숨은 명소">숨은 명소</a><a href="/category/고흥 칼럼">고흥 칼럼</a></p>
 <p><b>둘러보기</b><a href="/tag">태그</a><a href="/guestbook">방명록</a><a href="/rss">RSS</a></p>
-<p><b>링크</b><a href="https://minanfarm.cafe24.com/" target="_blank" rel="noopener">쇼핑몰</a></p></div>
+<p><b>링크</b><a href="https://minanfarm.com/" target="_blank" rel="noopener">쇼핑몰</a></p></div>
 <div class="ft-b">
 <p>이 사이트의 모델 민은 AI로 만든 가상인물입니다.</p>
 <p>전망대와 바닷가 손그림은 한국관광공사 사진을 바탕으로 그렸습니다. 원본 사진 ⓒ한국관광콘텐츠랩 (공공누리 제1유형)</p>

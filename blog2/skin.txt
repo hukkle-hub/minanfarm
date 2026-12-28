@@ -41,7 +41,7 @@ if(b.id==='tt-body-index'&&/[?&]page=([2-9]|\d\d)/.test(location.search))b.class
 <button class="ic hd-menu" type="button" id="menuOpen" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
 <a class="logo" href="/"><img src="https://cdn.jsdelivr.net/gh/hukkle-hub/minanfarm@7b14f1e/blog2/images/ear-b.png" alt="" width="34" height="33"><span>minanfarm</span></a>
 <div class="hd-r">
-<a class="hd-shop" href="https://minanfarm.cafe24.com/" target="_blank" rel="noopener">쇼핑몰</a>
+<a class="hd-shop" href="https://minanfarm.com/" target="_blank" rel="noopener">쇼핑몰</a>
 <button class="ic" type="button" id="searchOpen" aria-label="검색 열기" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
 </div>
 </header>
@@ -59,7 +59,7 @@ if(b.id==='tt-body-index'&&/[?&]page=([2-9]|\d\d)/.test(location.search))b.class
 <a href="/category/이웃 농가">이웃 농가</a>
 <a href="/category/숨은 명소">숨은 명소</a>
 <a href="/category/고흥 칼럼">고흥 칼럼</a>
-<a href="https://minanfarm.cafe24.com/" target="_blank" rel="noopener">쇼핑몰</a>
+<a href="https://minanfarm.com/" target="_blank" rel="noopener">쇼핑몰</a>
 </nav>
 <div class="mn-b">
 <s_sidebar><s_sidebar_element>
@@ -175,7 +175,7 @@ t.textContent={만드는법:'만드는 법',깨알상식:'깨알 상식',상품�
 </div>
 <footer class="pf">
 <s_tag_label><p class="tags">[##_tag_label_rep_##]</p></s_tag_label>
-<div class="sr"><button class="bt" type="button" id="copy">주소 복사</button><a class="bt on" href="https://minanfarm.cafe24.com/" target="_blank" rel="noopener">민앤팜 쇼핑몰</a></div>
+<div class="sr"><button class="bt" type="button" id="copy">주소 복사</button><a class="bt on" href="https://minanfarm.com/" target="_blank" rel="noopener">민앤팜 쇼핑몰</a></div>
 <nav class="pn" aria-label="이전 글과 다음 글">
 <s_article_prev><a href="[##_article_prev_link_##]"><span>이전 글</span><strong>[##_article_prev_title_##]</strong></a></s_article_prev>
 <s_article_next><a class="nx" href="[##_article_next_link_##]"><span>다음 글</span><strong>[##_article_next_title_##]</strong></a></s_article_next>
@@ -227,7 +227,7 @@ t.textContent={만드는법:'만드는 법',깨알상식:'깨알 상식',상품�
 <div class="ft-c">
 <p><b>이야기</b><a href="/category/일상">일상</a><a href="/category/이웃 농가">이웃 농가</a><a href="/category/숨은 명소">숨은 명소</a><a href="/category/고흥 칼럼">고흥 칼럼</a></p>
 <p><b>둘러보기</b><a href="[##_taglog_link_##]">태그</a><a href="[##_guestbook_link_##]">방명록</a><a href="[##_rss_url_##]">RSS</a></p>
-<p><b>링크</b><a href="https://minanfarm.cafe24.com/" target="_blank" rel="noopener">쇼핑몰</a></p>
+<p><b>링크</b><a href="https://minanfarm.com/" target="_blank" rel="noopener">쇼핑몰</a></p>
 </div>
 <div class="ft-b">
 <p>이 사이트의 모델 민은 AI로 만든 가상인물입니다.</p>
